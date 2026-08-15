@@ -976,15 +976,6 @@ function Index() {
   );
 }
 
-function Stat({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
-  return (
-    <div>
-      <div className="flex items-center justify-center gap-1 text-primary">{icon}</div>
-      <p className="mt-1 font-bold">{value}</p>
-      <p className="text-[11px] text-muted-foreground">{label}</p>
-    </div>
-  );
-}
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
