@@ -428,7 +428,7 @@ function Index() {
                 <Hash className="size-4 text-primary" /> Performance réelle de tes hashtags
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Comparé à ta moyenne de vues. x1,0 = dans la moyenne.
+                Uniquement les hashtags utilisés sur au moins 2 vidéos. x1,0 = dans ta moyenne de vues.
               </p>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {report.hashtagStats.map((h) => (
@@ -438,7 +438,7 @@ function Index() {
                   >
                     <span className="truncate">{h.tag}</span>
                     <span className="ml-3 shrink-0 text-xs text-muted-foreground">
-                      {fmt(h.avgViews)} vues ·{" "}
+                      {h.count} vidéos · {fmt(h.avgViews)} vues ·{" "}
                       <span className={h.lift >= 1 ? "text-success" : "text-accent"}>x{h.lift}</span>
                     </span>
                   </div>
