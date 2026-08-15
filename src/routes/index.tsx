@@ -377,7 +377,7 @@ function Index() {
                 <Clock className="size-4 text-primary" /> Meilleurs moments pour publier
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">{report.timing.best}</p>
-              <p className="mt-1 text-xs text-muted-foreground">Créneaux calculés en heure UTC.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Créneaux calculés en heure de Paris, sur tes dernières vidéos publiques.</p>
               <div className="mt-4 grid gap-6 sm:grid-cols-2">
                 <div>
                   <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
