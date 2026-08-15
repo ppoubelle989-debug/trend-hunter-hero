@@ -7,6 +7,18 @@ import {
 } from "./analysis";
 import type { ProfileVideo, Scraped, ScrapedAuthor } from "./tiktok.types";
 
+export type TopVideoItem = {
+  id: string;
+  desc: string;
+  cover: string;
+  views: number;
+  likes: number;
+  engagement: number;
+  duration: number;
+  hashtags: string[];
+  reason: string;
+};
+
 export type Report = {
   kind: "video" | "profile";
   url: string;
@@ -64,6 +76,15 @@ export type Report = {
       }
     | undefined;
   tips?: string[];
+  topVideos?:
+    | {
+        byViews: TopVideoItem[];
+        byEngagement: TopVideoItem[];
+        byShares: TopVideoItem[];
+        patterns: { label: string; value: string }[];
+        takeaways: string[];
+      }
+    | undefined;
 
   video?: {
     id: string;
@@ -351,6 +372,142 @@ function hashtagBlock(recent: RecentItem[]) {
 }
 
 
+function topVideosBlock(
+  recent: {
+    id: string;
+    desc: string;
+    cover: string;
+    views: number;
+    likes: number;
+    comments: number;
+    shares: number;
+    saves: number;
+    engagement: number;
+    duration: number;
+    hashtags: string[];
+    enriched: boolean;
+    publishedAt: string;
+  }[],
+) {
+  const usable = recent.filter((r) => r.enriched && r.views > 0);
+  if (usable.length < 2) return undefined;
+
+  const byViews = [...usable].sort((a, b) => b.views - a.views).slice(0, 3);
+  const byEngagement = [...usable].sort((a, b) => b.engagement - a.engagement).slice(0, 3);
+  const byShares = [...usable]
+    .sort((a, b) => b.shares / Math.max(b.views, 1) - a.shares / Math.max(a.views, 1))
+    .slice(0, 3);
+
+  const avgDurationTop =
+    byViews.reduce((a, r) => a + r.duration, 0) / Math.max(byViews.length, 1);
+  const avgDurationAll =
+    usable.reduce((a, r) => a + r.duration, 0) / Math.max(usable.length, 1);
+
+  const tagCounts = new Map<string, number>();
+  for (const r of byViews) {
+    for (const tag of new Set(r.hashtags.map((h) => h.toLowerCase()))) {
+      tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    }
+  }
+  const topTags = [...tagCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([tag]) => tag);
+
+  const avgDescLength =
+    usable.reduce((a, r) => a + r.desc.replace(/#/g, "").trim().length, 0) /
+    Math.max(usable.length, 1);
+  const bestDescLength =
+    byViews.reduce((a, r) => a + r.desc.replace(/#/g, "").trim().length, 0) /
+    Math.max(byViews.length, 1);
+
+  const toItem = (r: (typeof usable)[number], reason: string): TopVideoItem => ({
+    id: r.id,
+    desc: r.desc,
+    cover: r.cover,
+    views: r.views,
+    likes: r.likes,
+    engagement: r.engagement,
+    duration: r.duration,
+    hashtags: r.hashtags,
+    reason,
+  });
+
+  const patterns: { label: string; value: string }[] = [
+    {
+      label: "Durée moyenne des tops",
+      value: `${Math.round(avgDurationTop)} s${avgDurationTop > avgDurationAll ? " (plus long que ta moyenne)" : ""}`,
+    },
+    {
+      label: "Hashtags les plus récurrents",
+      value: topTags.length ? topTags.map((t) => `#${t.replace(/^#/, "")}`).join(" ") : "Aucun pattern clair",
+    },
+    {
+      label: "Longueur description",
+      value: `~${Math.round(bestDescLength)} caractères`,
+    },
+    {
+      label: "Moyenne vues top 3",
+      value: `${Math.round(byViews.reduce((a, r) => a + r.views, 0) / byViews.length).toLocaleString("fr-FR")}`,
+    },
+  ];
+
+  const takeaways: string[] = [];
+  const best = byViews[0]!;
+  const worst = [...usable].sort((a, b) => a.views - b.views)[0]!;
+  if (best.views > worst.views * 2) {
+    takeaways.push(
+      `Ta vidéo la plus vue fait x${(best.views / Math.max(worst.views, 1)).toFixed(1)} ta plus faible : c'est le format "${best.desc.slice(0, 40).trim() || "sans titre"}" qu'il faut reproduire.`,
+    );
+  }
+  if (avgDurationTop > avgDurationAll * 1.2) {
+    takeaways.push(
+      `Tes tops vidéos durent ${Math.round(avgDurationTop)} s en moyenne, soit plus long que ta moyenne (${Math.round(avgDurationAll)} s) : TikTok retient mieux quand il y a du contenu à raconter.`,
+    );
+  } else if (avgDurationTop < avgDurationAll * 0.8) {
+    takeaways.push(
+      `Tes tops vidéos sont plus courtes (${Math.round(avgDurationTop)} s) : l'accroche rapide semble être ton format gagnant.`,
+    );
+  }
+  if (topTags.length > 0) {
+    takeaways.push(
+      `Les hashtags ${topTags.map((t) => `#${t.replace(/^#/, "")}`).join(" ")} reviennent dans tes meilleures vidéos : garde-les ou teste des variantes proches.`,
+    );
+  }
+  const bestEng = byEngagement[0];
+  if (bestEng && bestEng.id !== best.id) {
+    takeaways.push(
+      `La vidéo "${bestEng.desc.slice(0, 40).trim() || "sans titre"}" a le meilleur engagement (${bestEng.engagement}%) : elle crée plus de réaction que de vues, reprends son angle.`,
+    );
+  }
+  const bestShare = byShares[0];
+  if (bestShare && bestShare.shares > 0) {
+    takeaways.push(
+      `La vidéo "${bestShare.desc.slice(0, 40).trim() || "sans titre"}" est la plus partagée : c'est le type d'info utile ou drôle qu'on envoie à un ami.`,
+    );
+  }
+  if (avgDescLength > 120) {
+    takeaways.push("Tes descriptions sont longues : raccourcis la légende et place l'essentiel dans les 3 premières secondes.");
+  } else if (avgDescLength < 20) {
+    takeaways.push("Tes descriptions sont très courtes : ajoute une phrase d'accroche ou une question pour le référencement.");
+  }
+
+  return {
+    byViews: byViews.map((r, i) =>
+      toItem(r, i === 0 ? "Vidéo la plus vue" : `Top ${i + 1} vues`),
+    ),
+    byEngagement: byEngagement.map((r, i) =>
+      toItem(r, i === 0 ? "Meilleur engagement" : `Top ${i + 1} engagement`),
+    ),
+    byShares: byShares.map((r, i) =>
+      toItem(r, i === 0 ? "La plus partagée" : `Top ${i + 1} partages`),
+    ),
+    patterns,
+    takeaways,
+  };
+}
+
+
 export function buildReport(scraped: Scraped): Report {
   if (scraped.kind === "profile") {
     const vids = scraped.videos ?? [];
@@ -388,6 +545,7 @@ export function buildReport(scraped: Scraped): Report {
         cover: v.cover,
         publishedAt: entry.date,
         createTime: v.createTime ?? 0,
+        duration: v.duration ?? 0,
         views: v.views,
         likes: v.likes,
         comments: v.comments,
@@ -404,6 +562,7 @@ export function buildReport(scraped: Scraped): Report {
     const tips = profileTips(scraped.author, recent, niche.name);
     const timing = timingBlock(recent);
     const hashtagStats = hashtagBlock(recent);
+    const topVideos = topVideosBlock(recent);
     const monetization = monetizationBlock(scraped.author, recent);
 
     return {
@@ -417,6 +576,7 @@ export function buildReport(scraped: Scraped): Report {
       recent,
       timing,
       hashtagStats,
+      topVideos,
       monetization,
       tips,
     };
