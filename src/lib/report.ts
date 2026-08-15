@@ -39,12 +39,14 @@ export type Report = {
     hashtags: string[];
     enriched: boolean;
   }[];
-  timing?: {
-    best: string;
-    slots: { label: string; avgViews: number; count: number }[];
-    days: { label: string; avgViews: number; count: number }[];
-  };
-  hashtagStats?: { tag: string; count: number; avgViews: number; lift: number }[];
+  timing?:
+    | {
+        best: string;
+        slots: { label: string; avgViews: number; count: number }[];
+        days: { label: string; avgViews: number; count: number }[];
+      }
+    | undefined;
+  hashtagStats?: { tag: string; count: number; avgViews: number; lift: number }[] | undefined;
   tips?: string[];
 
   video?: {
