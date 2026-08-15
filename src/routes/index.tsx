@@ -316,6 +316,45 @@ function Index() {
 
       {report && (
         <div className="mt-12 space-y-6 text-left">
+          <section className="surface-card flex flex-wrap items-center gap-3 p-4 text-sm">
+            <span className="flex items-center gap-2 text-muted-foreground">
+              {refreshing ? <Loader2 className="size-4 animate-spin text-primary" /> : null}
+              Dernière mise à jour : {fmtDateTime(report.fetchedAt)}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {deltas ? (
+                <>
+                  <DeltaChip label="abonnés" value={deltas.followers} />
+                  <DeltaChip label="vues" value={deltas.views} />
+                  <DeltaChip label="likes" value={deltas.likes} />
+                  {deltas.followers === 0 && deltas.views === 0 && deltas.likes === 0 && (
+                    <span className="text-xs text-muted-foreground">Aucun changement</span>
+                  )}
+                </>
+              ) : null}
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setAuto((a) => !a)}
+                className={auto ? "border-primary/50 text-primary" : ""}
+              >
+                {auto ? "Auto : 60 s" : "Auto : off"}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={refreshing || loading}
+                onClick={() => void refresh()}
+              >
+                Actualiser
+              </Button>
+            </div>
+          </section>
+
           <section className="surface-card flex flex-wrap items-center gap-4 p-5">
             {report.author.avatar && (
               <img
