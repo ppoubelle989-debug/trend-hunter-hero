@@ -59,6 +59,17 @@ function fmt(n: number) {
   return String(Math.round(n));
 }
 
+function StatPill({ icon, value }: { icon: React.ReactNode; value: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-secondary/70 px-1.5 py-0.5 text-[10px] font-semibold text-foreground/90">
+      <span className="text-primary">{icon}</span>
+      {value}
+    </span>
+  );
+}
+
+
+
 function fmtDateTime(iso: string) {
   if (!iso) return "—";
   return new Intl.DateTimeFormat("fr-FR", {
