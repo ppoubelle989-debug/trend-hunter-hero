@@ -251,6 +251,67 @@ function diffReports(prev: Report, next: Report): Deltas {
 
 
 
+function HookGenerator({ report }: { report: Report }) {
+  const [hooks, setHooks] = useState<string[]>([]);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    setHooks([]);
+  }, [report]);
+
+  const generate = () => {
+    setHooks(generateHooks(report, 5));
+  };
+
+  const copy = (text: string, idx: number) => {
+    void navigator.clipboard.writeText(text);
+    setCopiedIdx(idx);
+    setTimeout(() => setCopiedIdx(null), 2000);
+  };
+
+  return (
+    <section className="surface-card surface-card-hover p-5 sm:p-6">
+      <h2 className="flex items-center gap-2 font-semibold">
+        <Lightbulb className="size-4 text-primary" /> Générateur d'accroches virales
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Basé sur les patterns de tes meilleures vidéos, la niche détectée et tes hashtags les plus performants.
+      </p>
+      <button
+        onClick={generate}
+        className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+      >
+        <Sparkles className="size-4" />
+        Générer 5 accroches
+      </button>
+
+      {hooks.length > 0 && (
+        <div className="mt-5 space-y-3">
+          {hooks.map((h, i) => (
+            <div
+              key={i}
+              className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 p-3"
+            >
+              <p className="text-sm leading-relaxed text-foreground">{h}</p>
+              <button
+                onClick={() => copy(h, i)}
+                className="mt-0.5 shrink-0 rounded-md p-1.5 text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                aria-label="Copier l'accroche"
+              >
+                {copiedIdx === i ? (
+                  <Check className="size-4 text-success" />
+                ) : (
+                  <Copy className="size-4" />
+                )}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function DeltaChip({ label, value }: { label: string; value: number }) {
   if (value === 0) return null;
   return (
