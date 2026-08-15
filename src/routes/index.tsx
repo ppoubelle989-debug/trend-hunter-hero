@@ -1211,3 +1211,78 @@ function Metric({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+function AlertsPanel({
+  alerts,
+  handle,
+  onClear,
+}: {
+  alerts: Alert[];
+  handle: string;
+  onClear: () => void;
+}) {
+  const styles: Record<Alert["level"], string> = {
+    good: "border-success/40 bg-success/5",
+    warn: "border-destructive/40 bg-destructive/5",
+    info: "border-primary/40 bg-primary/5",
+  };
+  const icons: Record<Alert["level"], typeof Bell> = {
+    good: ArrowUpRight,
+    warn: AlertTriangle,
+    info: Hash,
+  };
+
+  return (
+    <section className="glass-card rounded-2xl p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <Bell className="size-5 text-primary" /> Alertes du compte
+        </h2>
+        {alerts.length > 0 && (
+          <Button variant="ghost" size="sm" onClick={onClear}>
+            Effacer
+          </Button>
+        )}
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Comparaison automatique avec le dernier relevé de @{handle} : pics d&apos;abonnés ou de
+        J&apos;aime, hashtags qui décollent, chute d&apos;engagement, changement de niche.
+      </p>
+
+      {alerts.length === 0 ? (
+        <p className="mt-4 rounded-xl border border-border/60 bg-secondary/40 p-4 text-sm text-muted-foreground">
+          Aucune alerte pour l&apos;instant. Le premier scan sert de référence : les alertes
+          apparaissent dès la prochaine analyse (ou au rafraîchissement auto) si les chiffres bougent.
+        </p>
+      ) : (
+        <ul className="mt-4 space-y-3">
+          {alerts.map((a) => {
+            const Icon = icons[a.level];
+            return (
+              <li key={a.id} className={`rounded-xl border p-4 ${styles[a.level]}`}>
+                <div className="flex items-start gap-3">
+                  <Icon className="mt-0.5 size-4 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">{a.title}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{a.detail}</p>
+                    <p className="mt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                      Causes probables
+                    </p>
+                    <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
+                      {a.causes.map((c, i) => (
+                        <li key={i}>• {c}</li>
+                      ))}
+                    </ul>
+                    <p className="mt-2 text-[11px] text-muted-foreground/70">
+                      {new Date(a.at).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}
+                    </p>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
