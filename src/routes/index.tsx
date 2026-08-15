@@ -125,23 +125,48 @@ function scoreTone(score: number) {
   return "text-accent";
 }
 
+type DeltaItem = {
+  id: string;
+  label: string;
+  cover?: string;
+  views: number;
+  likes: number;
+};
+
 type Deltas = {
   at: string;
   followers: number;
   hearts: number;
   views: number;
   likes: number;
+  items: DeltaItem[];
 };
+
+function shortLabel(desc?: string, id?: string) {
+  const clean = (desc ?? "").replace(/#\S+/g, "").trim();
+  if (clean) return clean.length > 48 ? `${clean.slice(0, 48)}…` : clean;
+  return id ? `Vidéo ${id.slice(-6)}` : "Vidéo";
+}
 
 function diffReports(prev: Report, next: Report): Deltas {
   let views = 0;
   let likes = 0;
+  const items: DeltaItem[] = [];
 
   if (next.kind === "video" && prev.kind === "video") {
     // même vidéo uniquement, sinon aucun écart
     if (next.video && prev.video && next.video.id === prev.video.id) {
       views = next.video.views - prev.video.views;
       likes = next.video.likes - prev.video.likes;
+      if (views !== 0 || likes !== 0) {
+        items.push({
+          id: next.video.id,
+          label: shortLabel(next.video.description, next.video.id),
+          cover: next.video.cover,
+          views,
+          likes,
+        });
+      }
     }
   } else {
     // on ne compare que les vidéos présentes dans les deux analyses
@@ -149,9 +174,15 @@ function diffReports(prev: Report, next: Report): Deltas {
     for (const v of next.recent ?? []) {
       const old = before.get(v.id);
       if (!old) continue;
-      views += v.views - old.views;
-      likes += v.likes - old.likes;
+      const dv = v.views - old.views;
+      const dl = v.likes - old.likes;
+      views += dv;
+      likes += dl;
+      if (dv !== 0 || dl !== 0) {
+        items.push({ id: v.id, label: shortLabel(v.description, v.id), cover: v.cover, views: dv, likes: dl });
+      }
     }
+    items.sort((a, b) => b.views - a.views);
   }
 
   return {
@@ -160,8 +191,10 @@ function diffReports(prev: Report, next: Report): Deltas {
     hearts: next.author.hearts - prev.author.hearts,
     views,
     likes,
+    items,
   };
 }
+
 
 
 function DeltaChip({ label, value }: { label: string; value: number }) {
