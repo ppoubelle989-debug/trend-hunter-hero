@@ -501,19 +501,16 @@ function Index() {
               </p>
               <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 {report.recent.map((r) => (
-                  <a
+                  <div
                     key={r.id}
-                    href={r.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group overflow-hidden rounded-xl bg-secondary/50 transition hover:bg-secondary"
+                    className="group overflow-hidden rounded-xl bg-secondary/50"
                   >
                     <div className="relative aspect-[9/16] w-full overflow-hidden">
                       {r.cover ? (
                         <img
                           src={r.cover}
                           alt={r.desc ? `Aperçu : ${r.desc.slice(0, 60)}` : "Aperçu de la vidéo TikTok"}
-                          className="size-full object-cover transition group-hover:scale-105"
+                          className="size-full object-cover"
                           loading="lazy"
                           referrerPolicy="no-referrer"
                         />
@@ -540,7 +537,7 @@ function Index() {
                         {r.enriched && <span>{r.engagement}% eng.</span>}
                       </div>
                     </div>
-                  </a>
+                  </div>
                 ))}
               </div>
             </section>
