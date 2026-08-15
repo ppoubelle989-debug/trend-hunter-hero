@@ -18,7 +18,10 @@ import {
   Target,
   Users,
   Video as VideoIcon,
+  Bookmark,
+  Calendar,
   Play,
+
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
