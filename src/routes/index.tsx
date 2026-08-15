@@ -18,7 +18,10 @@ import {
   Target,
   Users,
   Video as VideoIcon,
+  Bookmark,
+  Calendar,
   Play,
+
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -55,6 +58,17 @@ function fmt(n: number) {
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
   return String(Math.round(n));
 }
+
+function StatPill({ icon, value }: { icon: React.ReactNode; value: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-secondary/70 px-1.5 py-0.5 text-[10px] font-semibold text-foreground/90">
+      <span className="text-primary">{icon}</span>
+      {value}
+    </span>
+  );
+}
+
+
 
 function fmtDateTime(iso: string) {
   if (!iso) return "—";
@@ -536,15 +550,48 @@ function Index() {
                         </span>
                       )}
                     </div>
-                    <div className="p-2">
-                      <p className="line-clamp-2 text-xs text-muted-foreground">
-                        {r.desc || "Sans description"}
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                        {r.enriched && <span>{fmt(r.likes)} likes</span>}
-                        {r.enriched && <span>{r.engagement}% eng.</span>}
+                    <div className="space-y-2 p-2.5">
+                      {r.hashtags.length > 0 ? (
+                        <p className="line-clamp-1 text-[11px] font-medium text-primary">
+                          {r.hashtags.slice(0, 4).map((h) => `#${h.replace(/^#/, "")}`).join(" ")}
+                        </p>
+                      ) : (
+                        <p className="line-clamp-1 text-[11px] text-muted-foreground">
+                          {r.desc || "Sans description"}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+                        <span className="font-semibold text-foreground">{fmt(r.views)}</span> vues
+                        {r.enriched && (
+                          <>
+                            <span className="font-semibold text-foreground">{fmt(r.likes)}</span> likes
+                            <span className="font-semibold text-emerald-400">{r.engagement}%</span> eng.
+                          </>
+                        )}
                       </div>
+
+                      {r.enriched && (
+                        <div className="flex flex-wrap gap-1.5">
+                          <StatPill icon={<Heart className="size-3 fill-current" />} value={fmt(r.likes)} />
+                          <StatPill icon={<MessageCircle className="size-3" />} value={fmt(r.comments)} />
+                          <StatPill icon={<Send className="size-3" />} value={fmt(r.shares)} />
+                          <StatPill icon={<Bookmark className="size-3" />} value={fmt(r.saves)} />
+                          {r.createTime > 0 && (
+                            <StatPill
+                              icon={<Calendar className="size-3" />}
+                              value={new Date(r.createTime * 1000).toLocaleDateString("fr-FR", {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                                timeZone: "Europe/Paris",
+                              })}
+                            />
+                          )}
+                        </div>
+                      )}
                     </div>
+
                   </div>
                 ))}
               </div>
