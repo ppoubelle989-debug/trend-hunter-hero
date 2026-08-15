@@ -205,14 +205,22 @@ function timingBlock(recent: RecentItem[]) {
       .sort((a, b) => b.avgViews - a.avgViews);
   };
 
+  const parisHour = (d: Date) =>
+    Number(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", hour12: false }).format(d));
+  const parisDay = (d: Date) =>
+    new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long" }).format(d);
+
   const slots = bucket((d) => {
-    const h = d.getHours();
+    const h = parisHour(d);
     return SLOTS.find(([, a, b]) => h >= a && h < b)?.[0] ?? "00h-6h";
   });
-  const days = bucket((d) => DAYS[d.getDay()]!);
+  const days = bucket((d) => {
+    const label = parisDay(d);
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  });
   const best =
     slots[0] && days[0]
-      ? `Tes meilleures vues arrivent le ${days[0].label.toLowerCase()} sur le créneau ${slots[0].label} (${slots[0].avgViews.toLocaleString("fr-FR")} vues en moyenne).`
+      ? `Sur ${usable.length} vidéos analysées, tes meilleures vues arrivent le ${days[0].label.toLowerCase()} sur le créneau ${slots[0].label} (${slots[0].avgViews.toLocaleString("fr-FR")} vues en moyenne).`
       : "Pas assez de publications pour dégager un créneau fiable.";
 
   return { best, slots, days };
