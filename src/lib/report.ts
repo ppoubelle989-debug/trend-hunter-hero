@@ -305,6 +305,7 @@ export function buildReport(scraped: Scraped): Report {
     return {
       kind: "profile",
       url: scraped.url,
+      fetchedAt: new Date().toISOString(),
       author: scraped.author,
       niche,
       suggestedHashtags: suggestHashtags(niche.name, tags),
