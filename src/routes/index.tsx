@@ -462,7 +462,7 @@ function Index() {
           </section>
 
 
-          <section className="surface-card flex flex-wrap items-center gap-4 p-5">
+          <section className="surface-card flex items-start gap-4 p-5">
             {report.author.avatar && (
               <img
                 src={report.author.avatar}
@@ -471,7 +471,7 @@ function Index() {
                 loading="lazy"
               />
             )}
-            <div className="min-w-40 flex-1">
+            <div className="min-w-0 flex-1">
               <h2 className="flex items-center gap-2 text-lg font-semibold">
                 {report.author.nickname}
                 {report.author.verified && <BadgeCheck className="size-4 text-primary" />}
@@ -480,26 +480,21 @@ function Index() {
               {report.author.signature && (
                 <p className="mt-1 max-w-xl text-sm text-muted-foreground">{report.author.signature}</p>
               )}
+              <div className="mt-4 flex items-start gap-5 sm:gap-8">
+                <div className="text-center">
+                  <strong className="block text-lg font-bold leading-none">{fmt(report.author.following)}</strong>
+                  <span className="mt-1 block text-xs text-muted-foreground">Suivis</span>
+                </div>
+                <div className="text-center">
+                  <strong className="block text-lg font-bold leading-none">{fmt(report.author.followers)}</strong>
+                  <span className="mt-1 block text-xs text-muted-foreground">Abonnés</span>
+                </div>
+                <div className="text-center">
+                  <strong className="block text-lg font-bold leading-none">{fmt(report.author.hearts)}</strong>
+                  <span className="mt-1 block text-xs text-muted-foreground">J'aime</span>
+                </div>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-              <span>
-                <b className="text-base font-semibold">{fmt(report.author.following)}</b>{" "}
-                <span className="text-muted-foreground">Suivis</span>
-              </span>
-              <span>
-                <b className="text-base font-semibold">{fmt(report.author.followers)}</b>{" "}
-                <span className="text-muted-foreground">Abonnés</span>
-              </span>
-              <span>
-                <b className="text-base font-semibold">{fmt(report.author.hearts)}</b>{" "}
-                <span className="text-muted-foreground">J'aime</span>
-              </span>
-              <span>
-                <b className="text-base font-semibold">{fmt(report.author.videoCount)}</b>{" "}
-                <span className="text-muted-foreground">Vidéos</span>
-              </span>
-            </div>
-
           </section>
 
           {v && (
