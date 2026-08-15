@@ -78,6 +78,48 @@ function StatPill({ icon, value }: { icon: React.ReactNode; value: string }) {
   );
 }
 
+function TopVideoCard({ item }: { item: import("@/lib/report").TopVideoItem }) {
+  return (
+    <div className="rounded-xl bg-secondary/50 p-3">
+      <div className="flex gap-3">
+        {item.cover ? (
+          <img
+            src={item.cover}
+            alt=""
+            className="h-16 w-10 shrink-0 rounded object-cover"
+            loading="lazy"
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <div className="flex h-16 w-10 shrink-0 items-center justify-center rounded bg-secondary">
+            <VideoIcon className="size-4 text-muted-foreground" />
+          </div>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium text-primary">{item.reason}</p>
+          <p className="line-clamp-2 text-xs text-foreground">
+            {item.desc || "Sans description"}
+          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-muted-foreground">
+            <span>
+              <span className="font-semibold text-foreground">{fmt(item.views)}</span> vues
+            </span>
+            <span>
+              <span className="font-semibold text-foreground">{item.engagement}%</span> eng.
+            </span>
+            <span>{item.duration}s</span>
+          </div>
+          {item.hashtags.length > 0 && (
+            <p className="mt-1 line-clamp-1 text-[10px] text-primary">
+              {item.hashtags.slice(0, 3).map((h) => `#${h.replace(/^#/, "")}`).join(" ")}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 
 
 function fmtDateTime(iso: string) {
