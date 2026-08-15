@@ -110,6 +110,40 @@ function scoreTone(score: number) {
   return "text-accent";
 }
 
+type Deltas = {
+  at: string;
+  followers: number;
+  hearts: number;
+  views: number;
+  likes: number;
+};
+
+function diffReports(prev: Report, next: Report): Deltas {
+  const sum = (r: Report, key: "views" | "likes") =>
+    r.kind === "video" ? (r.video?.[key] ?? 0) : (r.recent ?? []).reduce((a, x) => a + x[key], 0);
+  return {
+    at: next.fetchedAt,
+    followers: next.author.followers - prev.author.followers,
+    hearts: next.author.hearts - prev.author.hearts,
+    views: sum(next, "views") - sum(prev, "views"),
+    likes: sum(next, "likes") - sum(prev, "likes"),
+  };
+}
+
+function DeltaChip({ label, value }: { label: string; value: number }) {
+  if (value === 0) return null;
+  return (
+    <span
+      className={`rounded-full border px-2 py-0.5 text-xs ${
+        value > 0 ? "border-success/40 text-success" : "border-destructive/40 text-destructive"
+      }`}
+    >
+      {value > 0 ? "+" : ""}
+      {fmt(value)} {label}
+    </span>
+  );
+}
+
 function Index() {
   const analyze = useServerFn(analyzeTikTok);
   const [url, setUrl] = useState("");
@@ -118,7 +152,12 @@ function Index() {
   const [report, setReport] = useState<Report | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
+  const [auto, setAuto] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [deltas, setDeltas] = useState<Deltas | null>(null);
+  const lastUrl = useRef<string>("");
   const rawRows = report ? rawRowsOf(report) : [];
+
 
   useEffect(() => {
     try {
