@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Clock,
   Copy,
+  Database,
   Check,
   Search,
   Send,
@@ -53,6 +54,54 @@ function fmt(n: number) {
   return String(Math.round(n));
 }
 
+function fmtDateTime(iso: string) {
+  if (!iso) return "—";
+  return new Intl.DateTimeFormat("fr-FR", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "Europe/Paris",
+  }).format(new Date(iso));
+}
+
+type RawRow = {
+  id: string;
+  url: string;
+  desc: string;
+  views: number;
+  likes: number;
+  engagement: number;
+  publishedAt: string;
+  enriched: boolean;
+};
+
+function rawRowsOf(report: Report): RawRow[] {
+  if (report.recent && report.recent.length > 0)
+    return report.recent.map((r) => ({
+      id: r.id,
+      url: r.url,
+      desc: r.desc,
+      views: r.views,
+      likes: r.likes,
+      engagement: r.engagement,
+      publishedAt: r.publishedAt,
+      enriched: r.enriched,
+    }));
+  if (report.video)
+    return [
+      {
+        id: report.video.id,
+        url: report.url,
+        desc: report.video.desc,
+        views: report.video.views,
+        likes: report.video.likes,
+        engagement: report.video.engagement,
+        publishedAt: report.video.publishedAt,
+        enriched: true,
+      },
+    ];
+  return [];
+}
+
 function scoreTone(score: number) {
   if (score >= 75) return "text-success";
   if (score >= 55) return "text-primary";
@@ -68,6 +117,7 @@ function Index() {
   const [report, setReport] = useState<Report | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
+  const rawRows = report ? rawRowsOf(report) : [];
 
   useEffect(() => {
     try {
