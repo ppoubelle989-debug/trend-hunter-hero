@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Clock,
   Copy,
+  Database,
   Check,
   Search,
   Send,
@@ -53,6 +54,54 @@ function fmt(n: number) {
   return String(Math.round(n));
 }
 
+function fmtDateTime(iso: string) {
+  if (!iso) return "—";
+  return new Intl.DateTimeFormat("fr-FR", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "Europe/Paris",
+  }).format(new Date(iso));
+}
+
+type RawRow = {
+  id: string;
+  url: string;
+  desc: string;
+  views: number;
+  likes: number;
+  engagement: number;
+  publishedAt: string;
+  enriched: boolean;
+};
+
+function rawRowsOf(report: Report): RawRow[] {
+  if (report.recent && report.recent.length > 0)
+    return report.recent.map((r) => ({
+      id: r.id,
+      url: r.url,
+      desc: r.desc,
+      views: r.views,
+      likes: r.likes,
+      engagement: r.engagement,
+      publishedAt: r.publishedAt,
+      enriched: r.enriched,
+    }));
+  if (report.video)
+    return [
+      {
+        id: report.video.id,
+        url: report.url,
+        desc: report.video.desc,
+        views: report.video.views,
+        likes: report.video.likes,
+        engagement: report.video.engagement,
+        publishedAt: report.video.publishedAt,
+        enriched: true,
+      },
+    ];
+  return [];
+}
+
 function scoreTone(score: number) {
   if (score >= 75) return "text-success";
   if (score >= 55) return "text-primary";
@@ -68,6 +117,7 @@ function Index() {
   const [report, setReport] = useState<Report | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
+  const rawRows = report ? rawRowsOf(report) : [];
 
   useEffect(() => {
     try {
@@ -354,6 +404,57 @@ function Index() {
               </div>
             </section>
           )}
+
+          {rawRows.length > 0 && (
+            <section className="surface-card p-5">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <Database className="size-4 text-primary" /> Valeurs brutes récupérées
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Chiffres exacts lus sur TikTok, sans arrondi. Extraction du {fmtDateTime(report.fetchedAt)}{" "}
+                (heure de Paris).
+              </p>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[560px] text-left text-sm">
+                  <thead className="text-xs uppercase text-muted-foreground">
+                    <tr className="border-b border-border">
+                      <th className="py-2 pr-3 font-medium">Vidéo</th>
+                      <th className="py-2 pr-3 font-medium">Vues</th>
+                      <th className="py-2 pr-3 font-medium">Likes</th>
+                      <th className="py-2 pr-3 font-medium">Engagement</th>
+                      <th className="py-2 pr-3 font-medium">Publiée le</th>
+                      <th className="py-2 font-medium">Extraite le</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rawRows.map((r) => (
+                      <tr key={r.id} className="border-b border-border/50 last:border-0">
+                        <td className="max-w-[220px] py-2 pr-3">
+                          <a
+                            href={r.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="line-clamp-1 text-foreground hover:text-primary"
+                          >
+                            {r.desc || "Sans description"}
+                          </a>
+                        </td>
+                        <td className="py-2 pr-3 tabular-nums">{r.views.toLocaleString("fr-FR")}</td>
+                        <td className="py-2 pr-3 tabular-nums">
+                          {r.enriched ? r.likes.toLocaleString("fr-FR") : "—"}
+                        </td>
+                        <td className="py-2 pr-3 tabular-nums">{r.enriched ? `${r.engagement}%` : "—"}</td>
+                        <td className="py-2 pr-3 text-muted-foreground">{r.publishedAt || "—"}</td>
+                        <td className="py-2 text-muted-foreground">{fmtDateTime(report.fetchedAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+
 
           {report.tips && report.tips.length > 0 && (
             <section className="surface-card p-5">

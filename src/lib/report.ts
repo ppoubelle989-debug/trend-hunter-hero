@@ -10,6 +10,7 @@ import type { ProfileVideo, Scraped, ScrapedAuthor } from "./tiktok.types";
 export type Report = {
   kind: "video" | "profile";
   url: string;
+  fetchedAt: string;
   author: ScrapedAuthor;
   niche: { name: string; confidence: number; ranking: { name: string; hits: number }[] };
   suggestedHashtags: string[];
@@ -304,6 +305,7 @@ export function buildReport(scraped: Scraped): Report {
     return {
       kind: "profile",
       url: scraped.url,
+      fetchedAt: new Date().toISOString(),
       author: scraped.author,
       niche,
       suggestedHashtags: suggestHashtags(niche.name, tags),
@@ -342,6 +344,7 @@ export function buildReport(scraped: Scraped): Report {
   return {
     kind: "video",
     url: scraped.url,
+    fetchedAt: new Date().toISOString(),
     author: scraped.author,
     niche,
     suggestedHashtags: suggestHashtags(niche.name, scraped.hashtags),
