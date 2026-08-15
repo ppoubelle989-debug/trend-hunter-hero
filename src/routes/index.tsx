@@ -161,7 +161,7 @@ function diffReports(prev: Report, next: Report): Deltas {
       if (views !== 0 || likes !== 0) {
         items.push({
           id: next.video.id,
-          label: shortLabel(next.video.description, next.video.id),
+          label: shortLabel(next.video.desc, next.video.id),
           cover: next.video.cover,
           views,
           likes,
@@ -179,7 +179,7 @@ function diffReports(prev: Report, next: Report): Deltas {
       views += dv;
       likes += dl;
       if (dv !== 0 || dl !== 0) {
-        items.push({ id: v.id, label: shortLabel(v.description, v.id), cover: v.cover, views: dv, likes: dl });
+        items.push({ id: v.id, label: shortLabel(v.desc, v.id), cover: v.cover, views: dv, likes: dl });
       }
     }
     items.sort((a, b) => b.views - a.views);
