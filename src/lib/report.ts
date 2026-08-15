@@ -27,6 +27,7 @@ export type Report = {
     desc: string;
     cover: string;
     publishedAt: string;
+    createTime: number;
     views: number;
     likes: number;
     comments: number;
@@ -38,7 +39,14 @@ export type Report = {
     hashtags: string[];
     enriched: boolean;
   }[];
+  timing?: {
+    best: string;
+    slots: { label: string; avgViews: number; count: number }[];
+    days: { label: string; avgViews: number; count: number }[];
+  };
+  hashtagStats?: { tag: string; count: number; avgViews: number; lift: number }[];
   tips?: string[];
+
   video?: {
     id: string;
     desc: string;
