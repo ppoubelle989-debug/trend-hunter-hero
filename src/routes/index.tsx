@@ -342,6 +342,7 @@ function Index() {
   const [auto, setAuto] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [deltas, setDeltas] = useState<Deltas | null>(null);
+  const [alerts, setAlerts] = useState<Alert[]>([]);
   const lastUrl = useRef<string>("");
   const rawRows = report ? rawRowsOf(report) : [];
 
