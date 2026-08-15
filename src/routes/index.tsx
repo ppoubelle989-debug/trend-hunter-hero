@@ -119,16 +119,35 @@ type Deltas = {
 };
 
 function diffReports(prev: Report, next: Report): Deltas {
-  const sum = (r: Report, key: "views" | "likes") =>
-    r.kind === "video" ? (r.video?.[key] ?? 0) : (r.recent ?? []).reduce((a, x) => a + x[key], 0);
+  let views = 0;
+  let likes = 0;
+
+  if (next.kind === "video" && prev.kind === "video") {
+    // même vidéo uniquement, sinon aucun écart
+    if (next.video && prev.video && next.video.id === prev.video.id) {
+      views = next.video.views - prev.video.views;
+      likes = next.video.likes - prev.video.likes;
+    }
+  } else {
+    // on ne compare que les vidéos présentes dans les deux analyses
+    const before = new Map((prev.recent ?? []).map((v) => [v.id, v]));
+    for (const v of next.recent ?? []) {
+      const old = before.get(v.id);
+      if (!old) continue;
+      views += v.views - old.views;
+      likes += v.likes - old.likes;
+    }
+  }
+
   return {
     at: next.fetchedAt,
     followers: next.author.followers - prev.author.followers,
     hearts: next.author.hearts - prev.author.hearts,
-    views: sum(next, "views") - sum(prev, "views"),
-    likes: sum(next, "likes") - sum(prev, "likes"),
+    views,
+    likes,
   };
 }
+
 
 function DeltaChip({ label, value }: { label: string; value: number }) {
   if (value === 0) return null;
