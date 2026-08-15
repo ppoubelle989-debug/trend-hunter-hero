@@ -187,7 +187,7 @@ const SLOTS: [string, number, number][] = [
   ["21h-00h", 21, 24],
   ["00h-6h", 0, 6],
 ];
-const DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+
 
 function timingBlock(recent: RecentItem[]) {
   const usable = recent.filter((r) => r.createTime > 0 && r.views > 0);
