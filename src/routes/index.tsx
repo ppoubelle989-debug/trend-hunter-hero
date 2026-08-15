@@ -747,6 +747,71 @@ function Index() {
             </section>
           )}
 
+          {report.topVideos && (
+            <section className="surface-card surface-card-hover p-5 sm:p-6">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <Sparkles className="size-4 text-primary" /> Vidéos à reproduire
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Les formats qui ont le plus fonctionné sur tes dernières publications. Double sur ceux-là.
+              </p>
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Top vues
+                  </h3>
+                  {report.topVideos.byViews.map((item) => (
+                    <TopVideoCard key={item.id} item={item} />
+                  ))}
+                </div>
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Top engagement
+                  </h3>
+                  {report.topVideos.byEngagement.map((item) => (
+                    <TopVideoCard key={item.id} item={item} />
+                  ))}
+                </div>
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Top partages
+                  </h3>
+                  {report.topVideos.byShares.map((item) => (
+                    <TopVideoCard key={item.id} item={item} />
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <h3 className="text-sm font-semibold">Patterns gagnants</h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {report.topVideos.patterns.map((p) => (
+                    <span
+                      key={p.label}
+                      className="inline-flex items-center rounded-full border border-border/70 bg-secondary/50 px-3 py-1 text-xs"
+                    >
+                      <span className="text-muted-foreground">{p.label} :</span>
+                      <span className="ml-1 font-medium text-foreground">{p.value}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <h3 className="text-sm font-semibold">Ce qu'il faut faire</h3>
+                <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                  {report.topVideos.takeaways.map((t) => (
+                    <li key={t} className="flex gap-2">
+                      <span className="text-primary">→</span>
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )}
+
           {report.monetization && (
             <section className="surface-card surface-card-hover p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-semibold">
