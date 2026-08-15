@@ -83,8 +83,12 @@ async function fetchVideoDetail(id: string, uniqueId: string): Promise<Partial<P
     const item = scope["webapp.video-detail"]?.itemInfo?.itemStruct;
     if (!item) return null;
     const stats = item.statsV2 ?? item.stats ?? {};
+    const cover = String(
+      item.video?.originCover ?? item.video?.cover ?? item.video?.dynamicCover ?? "",
+    );
     return {
       desc: String(item.desc ?? ""),
+      ...(cover ? { cover } : {}),
       duration: num(item.video?.duration),
       createTime: num(item.createTime),
       views: num(stats.playCount),
