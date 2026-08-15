@@ -559,6 +559,7 @@ export function buildReport(scraped: Scraped): Report {
     const tips = profileTips(scraped.author, recent, niche.name);
     const timing = timingBlock(recent);
     const hashtagStats = hashtagBlock(recent);
+    const topVideos = topVideosBlock(recent);
     const monetization = monetizationBlock(scraped.author, recent);
 
     return {
