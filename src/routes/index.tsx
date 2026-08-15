@@ -432,7 +432,35 @@ function Index() {
                 Actualiser
               </Button>
             </div>
+
+            {deltas && deltas.items.length > 0 && (
+              <div className="w-full space-y-2 border-t border-border/50 pt-3">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  Où ça a bougé depuis la dernière mise à jour
+                </p>
+                <ul className="space-y-2">
+                  {deltas.items.map((it) => (
+                    <li key={it.id} className="flex items-center gap-3">
+                      {it.cover ? (
+                        <img
+                          src={it.cover}
+                          alt=""
+                          className="h-10 w-7 shrink-0 rounded object-cover"
+                          loading="lazy"
+                        />
+                      ) : null}
+                      <span className="min-w-0 flex-1 truncate text-xs text-foreground/80">{it.label}</span>
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <DeltaChip label="vues" value={it.views} />
+                        <DeltaChip label="likes" value={it.likes} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
+
 
           <section className="surface-card flex flex-wrap items-center gap-4 p-5">
             {report.author.avatar && (
