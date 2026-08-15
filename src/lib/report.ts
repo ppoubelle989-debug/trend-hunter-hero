@@ -574,6 +574,7 @@ export function buildReport(scraped: Scraped): Report {
       recent,
       timing,
       hashtagStats,
+      topVideos,
       monetization,
       tips,
     };
