@@ -45,7 +45,7 @@ function toAuthor(user: any, ...statSources: any[]): ScrapedAuthor {
     verified: Boolean(user?.verified),
     followers: pick(s, "followerCount"),
     following: pick(s, "followingCount"),
-    hearts: pick(s, "heartCount", "heart", "diggCount"),
+    hearts: pick(s, "heartCount", "heart"),
     videoCount: pick(s, "videoCount"),
   };
 }
@@ -100,7 +100,7 @@ async function fetchVideoDetail(id: string, uniqueId: string): Promise<Partial<P
     const scope = parseUniversalData(html);
     const item = scope["webapp.video-detail"]?.itemInfo?.itemStruct;
     if (!item) return null;
-    const stats = item.statsV2 ?? item.stats ?? {};
+    const stats = [item.statsV2, item.stats];
     const cover = String(
       item.video?.originCover ?? item.video?.cover ?? item.video?.dynamicCover ?? "",
     );
@@ -109,11 +109,11 @@ async function fetchVideoDetail(id: string, uniqueId: string): Promise<Partial<P
       ...(cover ? { cover } : {}),
       duration: num(item.video?.duration),
       createTime: num(item.createTime),
-      views: num(stats.playCount),
-      likes: num(stats.diggCount),
-      comments: num(stats.commentCount),
-      shares: num(stats.shareCount) + num(stats.repostCount),
-      saves: num(stats.collectCount),
+      views: pick(stats, "playCount"),
+      likes: pick(stats, "diggCount"),
+      comments: pick(stats, "commentCount"),
+      shares: pick(stats, "shareCount") + pick(stats, "repostCount"),
+      saves: pick(stats, "collectCount"),
       enriched: true,
     };
   } catch {
@@ -172,7 +172,7 @@ export async function scrapeTikTok(input: string): Promise<Scraped> {
   const detail = scope["webapp.video-detail"];
   const item = detail?.itemInfo?.itemStruct;
   if (item) {
-    const stats = item.statsV2 ?? item.stats ?? {};
+    const stats = [item.statsV2, item.stats];
     const hashtags: string[] = Array.isArray(item.textExtra)
       ? Array.from(
           new Set(
@@ -193,18 +193,18 @@ export async function scrapeTikTok(input: string): Promise<Scraped> {
       cover: String(item.video?.cover ?? ""),
       music: String(item.music?.title ?? ""),
       hashtags,
-      views: num(stats.playCount),
-      likes: num(stats.diggCount),
-      comments: num(stats.commentCount),
-      shares: num(stats.shareCount) + num(stats.repostCount),
-      saves: num(stats.collectCount),
-      author: toAuthor(item.author, item.authorStats ?? item.authorStatsV2),
+      views: pick(stats, "playCount"),
+      likes: pick(stats, "diggCount"),
+      comments: pick(stats, "commentCount"),
+      shares: pick(stats, "shareCount") + pick(stats, "repostCount"),
+      saves: pick(stats, "collectCount"),
+      author: toAuthor(item.author, item.authorStatsV2, item.authorStats),
     };
   }
 
   const userDetail = scope["webapp.user-detail"]?.userInfo;
   if (userDetail?.user) {
-    const author = toAuthor(userDetail.user, userDetail.statsV2 ?? userDetail.stats);
+    const author = toAuthor(userDetail.user, userDetail.statsV2, userDetail.stats);
     const videos = await fetchProfileVideos(author.uniqueId);
     return { kind: "profile", url, author, videos };
   }
