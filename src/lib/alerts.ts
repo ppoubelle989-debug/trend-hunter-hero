@@ -21,6 +21,23 @@ export const alertKindLabel: Record<AlertKind, string> = {
   niche: "Changement de niche",
 };
 
+/** Post identifié comme déclencheur probable d'une alerte. */
+export type AlertEvidence = {
+  id: string;
+  desc: string;
+  cover: string;
+  url: string;
+  views: number;
+  likes: number;
+  engagement: number;
+  deltaViews: number;
+  deltaLikes: number;
+  isNew: boolean;
+  hashtags: string[];
+  share: number; // part du changement attribuée à ce post (%)
+  why: string;
+};
+
 export type Alert = {
   id: string;
   handle: string;
@@ -31,7 +48,23 @@ export type Alert = {
   title: string;
   detail: string;
   causes: string[];
+  /** Posts précis qui ont le plus probablement déclenché le changement. */
+  evidence?: AlertEvidence[];
+  /** Hashtags portés par ces posts. */
+  triggerTags?: string[];
   at: string;
+};
+
+type MarkVideo = {
+  id: string;
+  desc: string;
+  cover: string;
+  url: string;
+  views: number;
+  likes: number;
+  engagement: number;
+  hashtags: string[];
+  createTime: number;
 };
 
 export type Mark = {
@@ -44,6 +77,7 @@ export type Mark = {
   avgEngagement: number;
   niche: string;
   hashtags: { tag: string; avgViews: number; count: number }[];
+  videos: MarkVideo[];
 };
 
 const KEY = "viralscan:marks";
@@ -103,6 +137,17 @@ function markOf(report: Report): Mark | null {
       avgViews: h.avgViews,
       count: h.count,
     })),
+    videos: recent.map((v) => ({
+      id: v.id,
+      desc: v.desc,
+      cover: v.cover,
+      url: v.url,
+      views: v.views,
+      likes: v.likes,
+      engagement: v.engagement,
+      hashtags: v.hashtags,
+      createTime: v.createTime,
+    })),
   };
 }
 
@@ -114,10 +159,116 @@ function fmt(n: number) {
   return n.toLocaleString("fr-FR");
 }
 
+type Driver = AlertEvidence & { engagementDelta: number };
+
+/** Compare les vidéos du relevé précédent aux actuelles pour trouver les posts moteurs. */
+function computeDrivers(prev: Mark, mark: Mark): Driver[] {
+  const before = new Map((prev.videos ?? []).map((v) => [v.id, v]));
+  const drivers: Driver[] = mark.videos.map((v) => {
+    const b = before.get(v.id);
+    const isNew = !b;
+    return {
+      id: v.id,
+      desc: v.desc,
+      cover: v.cover,
+      url: v.url,
+      views: v.views,
+      likes: v.likes,
+      engagement: v.engagement,
+      deltaViews: b ? v.views - b.views : v.views,
+      deltaLikes: b ? v.likes - b.likes : v.likes,
+      engagementDelta: b ? Number((v.engagement - b.engagement).toFixed(2)) : 0,
+      isNew,
+      hashtags: v.hashtags,
+      share: 0,
+      why: "",
+    };
+  });
+  return drivers;
+}
+
+function topBy(
+  drivers: Driver[],
+  metric: "deltaViews" | "deltaLikes",
+  direction: 1 | -1 = 1,
+  limit = 3,
+): AlertEvidence[] {
+  const filtered = drivers.filter((d) => (direction === 1 ? d[metric] > 0 : d[metric] < 0));
+  const total = filtered.reduce((s, d) => s + Math.abs(d[metric]), 0);
+  return filtered
+    .sort((a, b) => Math.abs(b[metric]) - Math.abs(a[metric]))
+    .slice(0, limit)
+    .map((d) => {
+      const share = total > 0 ? Math.round((Math.abs(d[metric]) / total) * 100) : 0;
+      const label = metric === "deltaViews" ? "vues" : "J'aime";
+      const gained = `${d[metric] > 0 ? "+" : ""}${fmt(d[metric])} ${label}`;
+      return {
+        ...d,
+        share,
+        why: d.isNew
+          ? `Nouvelle vidéo : ${fmt(d.views)} vues déjà, ${share}% du mouvement.`
+          : `${gained} depuis le dernier relevé (${share}% du mouvement).`,
+      };
+    });
+}
+
+function tagsOf(evidence: AlertEvidence[]): string[] {
+  const counts = new Map<string, number>();
+  for (const e of evidence) for (const t of e.hashtags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([t]) => t);
+}
+
+function evidenceCause(evidence: AlertEvidence[]): string[] {
+  if (evidence.length === 0) return [];
+  const top = evidence[0]!;
+  const title = top.desc ? `« ${top.desc.slice(0, 70)} »` : "une vidéo sans description";
+  const tags = tagsOf(evidence);
+  const out = [
+    `Post moteur : ${title} — ${top.why}`,
+  ];
+  if (evidence.length > 1) {
+    out.push(
+      `Autres posts impliqués : ${evidence
+        .slice(1)
+        .map((e) => (e.desc ? `« ${e.desc.slice(0, 40)}… » (${e.share}%)` : `vidéo ${e.id.slice(-4)} (${e.share}%)`))
+        .join(", ")}.`,
+    );
+  }
+  if (tags.length) out.push(`Hashtags portés par ces posts : ${tags.join(" ")}.`);
+  return out;
+}
+
+/** Vidéos qui utilisent un hashtag donné, triées par vues. */
+function videosWithTag(mark: Mark, tag: string, limit = 3): AlertEvidence[] {
+  const lower = tag.toLowerCase();
+  return mark.videos
+    .filter((v) => v.hashtags.some((h) => h.toLowerCase() === lower))
+    .sort((a, b) => b.views - a.views)
+    .slice(0, limit)
+    .map((v) => ({
+      id: v.id,
+      desc: v.desc,
+      cover: v.cover,
+      url: v.url,
+      views: v.views,
+      likes: v.likes,
+      engagement: v.engagement,
+      deltaViews: 0,
+      deltaLikes: 0,
+      isNew: false,
+      hashtags: v.hashtags,
+      share: 0,
+      why: `${fmt(v.views)} vues avec ${tag} (engagement ${v.engagement}%).`,
+    }));
+}
+
 /**
  * Compare le rapport courant au dernier repère enregistré pour ce compte,
  * produit des alertes (pics, chutes, nouveaux hashtags, changement de niche)
- * puis met à jour le repère.
+ * avec les posts précis qui les ont déclenchées, puis met à jour le repère.
  */
 export function detectAlerts(report: Report): Alert[] {
   const mark = markOf(report);
@@ -137,43 +288,62 @@ export function detectAlerts(report: Report): Alert[] {
   const stamp = mark.at;
   const newVideos = Math.max(0, mark.videoCount - prev.videoCount);
   const recentCount = report.recent?.length ?? 0;
+  const drivers = computeDrivers(prev, mark);
+  const viewGainers = topBy(drivers, "deltaViews", 1);
+  const likeGainers = topBy(drivers, "deltaLikes", 1);
+  const freshPosts = drivers.filter((d) => d.isNew);
+  const weakPosts = drivers
+    .filter((d) => d.engagement > 0 && d.engagement < prev.avgEngagement * 0.8)
+    .sort((a, b) => a.engagement - b.engagement)
+    .slice(0, 3)
+    .map((d) => ({
+      ...d,
+      why: `Engagement ${d.engagement}% vs ${prev.avgEngagement}% de moyenne avant : c'est ce post qui tire la moyenne vers le bas.`,
+    }));
 
   // Abonnés
   const dFollowers = mark.followers - prev.followers;
   const followerRate = dFollowers / hours;
   if (dFollowers > 0 && (followerRate >= Math.max(5, prev.followers * 0.002) || dFollowers >= 200)) {
+    const ev = viewGainers.length ? viewGainers : freshPosts.slice(0, 2);
     fresh.push({
       id: `${stamp}-followers-up`,
       handle: mark.handle,
       kind: "followers-up",
-      score: clamp(45 + Math.abs(dFollowers) / Math.max(1, prev.followers * 0.01) * 20 + (newVideos > 0 ? 15 : 0)),
+      score: clamp(45 + (Math.abs(dFollowers) / Math.max(1, prev.followers * 0.01)) * 20 + (ev.length ? 15 : 0)),
       level: "good",
       title: `Pic d'abonnés : +${fmt(dFollowers)}`,
       detail: `Environ +${fmt(Math.round(followerRate))} abonnés/h depuis le dernier relevé.`,
       causes: [
+        ...evidenceCause(ev),
         newVideos > 0
-          ? `${newVideos} nouvelle(s) vidéo(s) publiée(s) : l'une d'elles est probablement poussée par l'algo.`
-          : "Aucune nouvelle vidéo : une vidéo ancienne est repartie dans le fil Pour Toi.",
+          ? `${newVideos} nouvelle(s) vidéo(s) publiée(s) sur la période.`
+          : "Aucune nouvelle vidéo : une vidéo déjà en ligne est repartie dans le fil Pour Toi.",
         mark.avgViews > prev.avgViews
           ? `Vues moyennes en hausse (${fmt(prev.avgViews)} → ${fmt(mark.avgViews)}).`
-          : "Les vues restent stables : la hausse vient surtout du taux de conversion vues → abonnés.",
+          : "Vues stables : la hausse vient surtout de la conversion vues → abonnés.",
       ],
+      evidence: ev,
+      triggerTags: tagsOf(ev),
       at: stamp,
     });
   }
   if (dFollowers < 0 && Math.abs(dFollowers) >= Math.max(10, prev.followers * 0.002)) {
+    const ev = weakPosts.length ? weakPosts : freshPosts.slice(0, 2);
     fresh.push({
       id: `${stamp}-followers-down`,
       handle: mark.handle,
       kind: "followers-down",
-      score: clamp(40 + Math.abs(dFollowers) / Math.max(1, prev.followers * 0.01) * 20),
+      score: clamp(40 + (Math.abs(dFollowers) / Math.max(1, prev.followers * 0.01)) * 20),
       level: "warn",
       title: `Perte d'abonnés : ${fmt(dFollowers)}`,
       detail: "Le compte a perdu des abonnés depuis le dernier relevé.",
       causes: [
-        "Contenu récent hors de la ligne éditoriale habituelle (les abonnés ne reconnaissent plus le compte).",
-        "Nettoyage de comptes inactifs par TikTok.",
+        ...evidenceCause(ev),
+        "Contenu récent hors de la ligne éditoriale habituelle, ou nettoyage de comptes inactifs par TikTok.",
       ],
+      evidence: ev,
+      triggerTags: tagsOf(ev),
       at: stamp,
     });
   }
@@ -181,20 +351,21 @@ export function detectAlerts(report: Report): Alert[] {
   // J'aime
   const dHearts = mark.hearts - prev.hearts;
   if (dHearts > 0 && dHearts / hours >= Math.max(50, prev.hearts * 0.002)) {
+    const ev = likeGainers.length ? likeGainers : viewGainers;
     fresh.push({
       id: `${stamp}-hearts-up`,
       handle: mark.handle,
       kind: "hearts-up",
-      score: clamp(45 + dHearts / Math.max(1, prev.hearts * 0.01) * 20 + (newVideos > 0 ? 10 : 0)),
+      score: clamp(45 + (dHearts / Math.max(1, prev.hearts * 0.01)) * 20 + (ev.length ? 10 : 0)),
       level: "good",
       title: `Pic de J'aime : +${fmt(dHearts)}`,
       detail: `+${fmt(Math.round(dHearts / hours))} J'aime/h en moyenne.`,
       causes: [
-        newVideos > 0
-          ? "Une vidéo récente accroche fort dès les premières secondes."
-          : "Une vidéo du catalogue est relancée par l'algorithme.",
+        ...evidenceCause(ev),
         `Engagement moyen actuel : ${mark.avgEngagement}%.`,
       ],
+      evidence: ev,
+      triggerTags: tagsOf(ev),
       at: stamp,
     });
   }
@@ -203,36 +374,49 @@ export function detectAlerts(report: Report): Alert[] {
   if (prev.avgEngagement > 0 && mark.avgEngagement > 0) {
     const change = ((mark.avgEngagement - prev.avgEngagement) / prev.avgEngagement) * 100;
     if (change <= -20) {
+      const ev = weakPosts;
       fresh.push({
         id: `${stamp}-engagement-down`,
-      handle: mark.handle,
-      kind: "engagement-down",
-      score: clamp(40 + Math.abs(change) + recentCount * 3),
+        handle: mark.handle,
+        kind: "engagement-down",
+        score: clamp(40 + Math.abs(change) + recentCount * 3),
         level: "warn",
         title: `Chute d'engagement : ${change.toFixed(0)}%`,
         detail: `Taux moyen passé de ${prev.avgEngagement}% à ${mark.avgEngagement}%.`,
         causes: [
-          "Les dernières vidéos touchent une audience froide (plus de vues, moins d'interactions).",
-          "Accroche moins forte : la rétention chute avant l'appel à l'action.",
+          ...evidenceCause(ev),
+          "Ces posts touchent une audience froide : plus de vues, moins d'interactions.",
           newVideos === 0
             ? "Pas de nouvelle publication : les vidéos anciennes s'essoufflent."
             : "Format ou durée différents des vidéos qui marchaient.",
         ],
+        evidence: ev,
+        triggerTags: tagsOf(ev),
         at: stamp,
       });
     } else if (change >= 25) {
+      const ev = drivers
+        .filter((d) => d.engagement > prev.avgEngagement)
+        .sort((a, b) => b.engagement - a.engagement)
+        .slice(0, 3)
+        .map((d) => ({
+          ...d,
+          why: `Engagement ${d.engagement}% (moyenne avant : ${prev.avgEngagement}%).`,
+        }));
       fresh.push({
         id: `${stamp}-engagement-up`,
-      handle: mark.handle,
-      kind: "engagement-up",
-      score: clamp(40 + change + recentCount * 3),
+        handle: mark.handle,
+        kind: "engagement-up",
+        score: clamp(40 + change + recentCount * 3),
         level: "good",
         title: `Engagement en hausse : +${change.toFixed(0)}%`,
         detail: `Taux moyen passé de ${prev.avgEngagement}% à ${mark.avgEngagement}%.`,
         causes: [
-          "Les dernières vidéos parlent mieux à ton audience cible.",
-          "Bon signal pour publier davantage sur le même format.",
+          ...evidenceCause(ev),
+          "Bon signal : reproduis ce format sur tes prochaines vidéos.",
         ],
+        evidence: ev,
+        triggerTags: tagsOf(ev),
         at: stamp,
       });
     }
@@ -243,32 +427,46 @@ export function detectAlerts(report: Report): Alert[] {
   for (const tag of mark.hashtags) {
     const before = prevTags.get(tag.tag);
     if (!before && tag.avgViews >= mark.avgViews * 1.2 && tag.count >= 2) {
+      const ev = videosWithTag(mark, tag.tag);
       fresh.push({
         id: `${stamp}-tag-new-${tag.tag}`,
-      handle: mark.handle,
-      kind: "hashtag-new",
-      score: clamp(35 + tag.count * 12 + (tag.avgViews / Math.max(1, mark.avgViews)) * 15),
+        handle: mark.handle,
+        kind: "hashtag-new",
+        score: clamp(35 + tag.count * 12 + (tag.avgViews / Math.max(1, mark.avgViews)) * 15),
         level: "info",
         title: `Nouveau hashtag qui décolle : ${tag.tag}`,
         detail: `${fmt(tag.avgViews)} vues en moyenne sur ${tag.count} vidéos, au-dessus de ta moyenne (${fmt(mark.avgViews)}).`,
         causes: [
+          ev.length
+            ? `Posts concernés : ${ev.map((e) => (e.desc ? `« ${e.desc.slice(0, 40)}… »` : `vidéo ${e.id.slice(-4)}`)).join(", ")}.`
+            : "Tag repéré sur tes vidéos récentes.",
           "Ce tag t'expose à une audience adjacente encore peu saturée.",
           "À réutiliser sur tes 3 prochaines vidéos pour confirmer la tendance.",
         ],
+        evidence: ev,
+        triggerTags: [tag.tag],
         at: stamp,
       });
     } else if (before && before.avgViews > 0) {
       const lift = ((tag.avgViews - before.avgViews) / before.avgViews) * 100;
       if (lift >= 40) {
+        const ev = videosWithTag(mark, tag.tag);
         fresh.push({
           id: `${stamp}-tag-up-${tag.tag}`,
-      handle: mark.handle,
-      kind: "hashtag-up",
-      score: clamp(35 + lift / 2 + tag.count * 8),
+          handle: mark.handle,
+          kind: "hashtag-up",
+          score: clamp(35 + lift / 2 + tag.count * 8),
           level: "info",
           title: `${tag.tag} accélère (+${lift.toFixed(0)}%)`,
           detail: `Moyenne passée de ${fmt(before.avgViews)} à ${fmt(tag.avgViews)} vues.`,
-          causes: ["Sujet porteur en ce moment sur ce hashtag.", "Garde-le tant que la hausse dure."],
+          causes: [
+            ev.length
+              ? `Tirée par ${ev.map((e) => (e.desc ? `« ${e.desc.slice(0, 40)}… »` : `vidéo ${e.id.slice(-4)}`)).join(", ")}.`
+              : "Sujet porteur en ce moment sur ce hashtag.",
+            "Garde-le tant que la hausse dure.",
+          ],
+          evidence: ev,
+          triggerTags: [tag.tag],
           at: stamp,
         });
       }
@@ -277,6 +475,7 @@ export function detectAlerts(report: Report): Alert[] {
 
   // Niche
   if (prev.niche && mark.niche && prev.niche !== mark.niche) {
+    const ev = freshPosts.slice(0, 3).length ? freshPosts.slice(0, 3) : drivers.slice(0, 2);
     fresh.push({
       id: `${stamp}-niche`,
       handle: mark.handle,
@@ -286,9 +485,13 @@ export function detectAlerts(report: Report): Alert[] {
       title: `Changement de niche : ${prev.niche} → ${mark.niche}`,
       detail: "Le contenu récent est classé dans une autre catégorie qu'avant.",
       causes: [
-        "Tes dernières vidéos abordent un autre sujet : l'algo doit retester une nouvelle audience.",
-        "Attends-toi à des vues instables pendant 5 à 10 vidéos.",
+        ev.length
+          ? `Posts qui ont fait basculer la détection : ${ev.map((e) => (e.desc ? `« ${e.desc.slice(0, 45)}… »` : `vidéo ${e.id.slice(-4)}`)).join(", ")}.`
+          : "Tes dernières vidéos abordent un autre sujet.",
+        "L'algo doit retester une nouvelle audience : attends-toi à des vues instables pendant 5 à 10 vidéos.",
       ],
+      evidence: ev,
+      triggerTags: tagsOf(ev),
       at: stamp,
     });
   }
