@@ -1,7 +1,32 @@
 import type { Report } from "./report";
 
+export type AlertKind =
+  | "followers-up"
+  | "followers-down"
+  | "hearts-up"
+  | "engagement-down"
+  | "engagement-up"
+  | "hashtag-new"
+  | "hashtag-up"
+  | "niche";
+
+export const alertKindLabel: Record<AlertKind, string> = {
+  "followers-up": "Pic d'abonnés",
+  "followers-down": "Perte d'abonnés",
+  "hearts-up": "Pic de J'aime",
+  "engagement-down": "Chute d'engagement",
+  "engagement-up": "Hausse d'engagement",
+  "hashtag-new": "Nouveau hashtag",
+  "hashtag-up": "Hashtag en accélération",
+  niche: "Changement de niche",
+};
+
 export type Alert = {
   id: string;
+  handle: string;
+  kind: AlertKind;
+  /** Probabilité que l'événement soit réel et significatif (0-100). */
+  score: number;
   level: "good" | "warn" | "info";
   title: string;
   detail: string;
@@ -81,6 +106,10 @@ function markOf(report: Report): Mark | null {
   };
 }
 
+function clamp(n: number) {
+  return Math.max(5, Math.min(99, Math.round(n)));
+}
+
 function fmt(n: number) {
   return n.toLocaleString("fr-FR");
 }
@@ -107,6 +136,7 @@ export function detectAlerts(report: Report): Alert[] {
   const fresh: Alert[] = [];
   const stamp = mark.at;
   const newVideos = Math.max(0, mark.videoCount - prev.videoCount);
+  const recentCount = report.recent?.length ?? 0;
 
   // Abonnés
   const dFollowers = mark.followers - prev.followers;
@@ -114,6 +144,9 @@ export function detectAlerts(report: Report): Alert[] {
   if (dFollowers > 0 && (followerRate >= Math.max(5, prev.followers * 0.002) || dFollowers >= 200)) {
     fresh.push({
       id: `${stamp}-followers-up`,
+      handle: mark.handle,
+      kind: "followers-up",
+      score: clamp(45 + Math.abs(dFollowers) / Math.max(1, prev.followers * 0.01) * 20 + (newVideos > 0 ? 15 : 0)),
       level: "good",
       title: `Pic d'abonnés : +${fmt(dFollowers)}`,
       detail: `Environ +${fmt(Math.round(followerRate))} abonnés/h depuis le dernier relevé.`,
@@ -131,6 +164,9 @@ export function detectAlerts(report: Report): Alert[] {
   if (dFollowers < 0 && Math.abs(dFollowers) >= Math.max(10, prev.followers * 0.002)) {
     fresh.push({
       id: `${stamp}-followers-down`,
+      handle: mark.handle,
+      kind: "followers-down",
+      score: clamp(40 + Math.abs(dFollowers) / Math.max(1, prev.followers * 0.01) * 20),
       level: "warn",
       title: `Perte d'abonnés : ${fmt(dFollowers)}`,
       detail: "Le compte a perdu des abonnés depuis le dernier relevé.",
@@ -147,6 +183,9 @@ export function detectAlerts(report: Report): Alert[] {
   if (dHearts > 0 && dHearts / hours >= Math.max(50, prev.hearts * 0.002)) {
     fresh.push({
       id: `${stamp}-hearts-up`,
+      handle: mark.handle,
+      kind: "hearts-up",
+      score: clamp(45 + dHearts / Math.max(1, prev.hearts * 0.01) * 20 + (newVideos > 0 ? 10 : 0)),
       level: "good",
       title: `Pic de J'aime : +${fmt(dHearts)}`,
       detail: `+${fmt(Math.round(dHearts / hours))} J'aime/h en moyenne.`,
@@ -166,6 +205,9 @@ export function detectAlerts(report: Report): Alert[] {
     if (change <= -20) {
       fresh.push({
         id: `${stamp}-engagement-down`,
+      handle: mark.handle,
+      kind: "engagement-down",
+      score: clamp(40 + Math.abs(change) + recentCount * 3),
         level: "warn",
         title: `Chute d'engagement : ${change.toFixed(0)}%`,
         detail: `Taux moyen passé de ${prev.avgEngagement}% à ${mark.avgEngagement}%.`,
@@ -181,6 +223,9 @@ export function detectAlerts(report: Report): Alert[] {
     } else if (change >= 25) {
       fresh.push({
         id: `${stamp}-engagement-up`,
+      handle: mark.handle,
+      kind: "engagement-up",
+      score: clamp(40 + change + recentCount * 3),
         level: "good",
         title: `Engagement en hausse : +${change.toFixed(0)}%`,
         detail: `Taux moyen passé de ${prev.avgEngagement}% à ${mark.avgEngagement}%.`,
@@ -200,6 +245,9 @@ export function detectAlerts(report: Report): Alert[] {
     if (!before && tag.avgViews >= mark.avgViews * 1.2 && tag.count >= 2) {
       fresh.push({
         id: `${stamp}-tag-new-${tag.tag}`,
+      handle: mark.handle,
+      kind: "hashtag-new",
+      score: clamp(35 + tag.count * 12 + (tag.avgViews / Math.max(1, mark.avgViews)) * 15),
         level: "info",
         title: `Nouveau hashtag qui décolle : ${tag.tag}`,
         detail: `${fmt(tag.avgViews)} vues en moyenne sur ${tag.count} vidéos, au-dessus de ta moyenne (${fmt(mark.avgViews)}).`,
@@ -214,6 +262,9 @@ export function detectAlerts(report: Report): Alert[] {
       if (lift >= 40) {
         fresh.push({
           id: `${stamp}-tag-up-${tag.tag}`,
+      handle: mark.handle,
+      kind: "hashtag-up",
+      score: clamp(35 + lift / 2 + tag.count * 8),
           level: "info",
           title: `${tag.tag} accélère (+${lift.toFixed(0)}%)`,
           detail: `Moyenne passée de ${fmt(before.avgViews)} à ${fmt(tag.avgViews)} vues.`,
@@ -228,6 +279,9 @@ export function detectAlerts(report: Report): Alert[] {
   if (prev.niche && mark.niche && prev.niche !== mark.niche) {
     fresh.push({
       id: `${stamp}-niche`,
+      handle: mark.handle,
+      kind: "niche",
+      score: clamp(50 + (report.niche?.confidence ?? 0) / 2),
       level: "warn",
       title: `Changement de niche : ${prev.niche} → ${mark.niche}`,
       detail: "Le contenu récent est classé dans une autre catégorie qu'avant.",

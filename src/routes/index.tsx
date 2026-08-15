@@ -515,6 +515,12 @@ function Index() {
           >
             <TrendingUp className="size-3.5" /> Voir l&apos;évolution du compte
           </Link>
+          <Link
+            to="/alertes"
+            className="ml-2 inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
+          >
+            <Bell className="size-3.5" /> Historique des alertes
+          </Link>
         </div>
 
         {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
@@ -1238,11 +1244,19 @@ function AlertsPanel({
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <Bell className="size-5 text-primary" /> Alertes du compte
         </h2>
+        <div className="flex items-center gap-1">
+          <Link
+            to="/alertes"
+            className="rounded-full border border-primary/40 px-3 py-1 text-xs font-semibold text-primary transition hover:bg-primary/10"
+          >
+            Historique
+          </Link>
         {alerts.length > 0 && (
           <Button variant="ghost" size="sm" onClick={onClear}>
             Effacer
           </Button>
         )}
+        </div>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
         Comparaison automatique avec le dernier relevé de @{handle} : pics d&apos;abonnés ou de
