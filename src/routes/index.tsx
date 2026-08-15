@@ -207,6 +207,7 @@ function Index() {
     if (!value.trim() || loading) return;
     setLoading(true);
     setError(null);
+    setDeltas(null);
     try {
       const res = await analyze({ data: { url: value.trim() } });
       if (res.error || !res.report) {
@@ -214,6 +215,7 @@ function Index() {
         setReport(null);
       } else {
         setReport(res.report);
+        lastUrl.current = value.trim();
         pushHistory(value.trim());
       }
     } catch {
@@ -222,6 +224,35 @@ function Index() {
       setLoading(false);
     }
   };
+
+  const refresh = async () => {
+    const target = lastUrl.current;
+    if (!target || loading || refreshing) return;
+    setRefreshing(true);
+    try {
+      const res = await analyze({ data: { url: target } });
+      if (res.report) {
+        setReport((prev) => {
+          if (prev) setDeltas(diffReports(prev, res.report!));
+          return res.report;
+        });
+      }
+    } catch {
+      /* silencieux : on garde les dernières données */
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!auto || !report) return;
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, 60000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, report]);
+
 
   const v = report?.video;
 
