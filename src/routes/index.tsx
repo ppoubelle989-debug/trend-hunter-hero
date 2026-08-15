@@ -292,6 +292,17 @@ function Index() {
           </Button>
         </form>
 
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
+          {["Score de percée", "Santé du compte", "Niche & hashtags", "Objectif 10k"].map((f) => (
+            <span
+              key={f}
+              className="rounded-full border border-border/70 bg-card/40 px-3 py-1 backdrop-blur"
+            >
+              {f}
+            </span>
+          ))}
+        </div>
+
         {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
 
         {history.length > 0 && (
@@ -315,7 +326,8 @@ function Index() {
       </header>
 
       {report && (
-        <div className="mt-12 space-y-6 text-left">
+        <div className="rise-in mt-12 space-y-6 text-left">
+
           <section className="surface-card flex flex-wrap items-center gap-3 p-4 text-sm">
             <span className="flex items-center gap-2 text-muted-foreground">
               {refreshing ? <Loader2 className="size-4 animate-spin text-primary" /> : null}
