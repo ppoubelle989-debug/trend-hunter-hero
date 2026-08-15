@@ -209,6 +209,6 @@ export function accountEvolution(videos: Scored[]) {
 }
 
 export function suggestHashtags(niche: string, used: string[]) {
-  const bank = [...(HASHTAG_BANK[niche] ?? []), ...(HASHTAG_BANK["Générique"] ?? [])];
+  const bank = [...(HASHTAG_BANK[niche] ?? []), ...(HASHTAG_BANK["Generique"] ?? [])];
   return Array.from(new Set(bank)).filter((t) => !used.includes(t)).slice(0, 8);
 }
