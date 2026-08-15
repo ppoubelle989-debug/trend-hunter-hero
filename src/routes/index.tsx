@@ -1176,6 +1176,17 @@ function Index() {
             </p>
           </section>
 
+          <AlertsPanel
+            alerts={alerts}
+            handle={report.author.uniqueId}
+            onClear={() => {
+              clearAlerts(report.author.uniqueId);
+              setAlerts([]);
+            }}
+          />
+
+
+
           <div className="flex flex-col items-center gap-3">
             <Button variant="outline" onClick={() => void copyReport(report)}>
               {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
