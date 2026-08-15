@@ -480,19 +480,23 @@ function Index() {
               {report.author.signature && (
                 <p className="mt-1 max-w-xl text-sm text-muted-foreground">{report.author.signature}</p>
               )}
-              <div className="mt-4 flex items-start gap-5 sm:gap-8">
-                <div className="text-center">
-                  <strong className="block text-lg font-bold leading-none">{fmt(report.author.following)}</strong>
-                  <span className="mt-1 block text-xs text-muted-foreground">Suivis</span>
-                </div>
-                <div className="text-center">
-                  <strong className="block text-lg font-bold leading-none">{fmt(report.author.followers)}</strong>
-                  <span className="mt-1 block text-xs text-muted-foreground">Abonnés</span>
-                </div>
-                <div className="text-center">
-                  <strong className="block text-lg font-bold leading-none">{fmt(report.author.hearts)}</strong>
-                  <span className="mt-1 block text-xs text-muted-foreground">J'aime</span>
-                </div>
+              <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
+                <span title={report.author.following.toLocaleString("fr-FR")}>
+                  <strong className="font-bold text-foreground">{fmt(report.author.following)}</strong>{" "}
+                  <span className="text-muted-foreground">Suivis</span>
+                </span>
+                <span title={report.author.followers.toLocaleString("fr-FR")}>
+                  <strong className="font-bold text-foreground">{fmt(report.author.followers)}</strong>{" "}
+                  <span className="text-muted-foreground">Abonnés</span>
+                </span>
+                <span title={report.author.hearts.toLocaleString("fr-FR")}>
+                  <strong className="font-bold text-foreground">{fmt(report.author.hearts)}</strong>{" "}
+                  <span className="text-muted-foreground">J'aime</span>
+                </span>
+                <span title={report.author.videoCount.toLocaleString("fr-FR")}>
+                  <strong className="font-bold text-foreground">{fmt(report.author.videoCount)}</strong>{" "}
+                  <span className="text-muted-foreground">Vidéos</span>
+                </span>
               </div>
             </div>
           </section>
