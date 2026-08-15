@@ -498,8 +498,8 @@ function Index() {
                   <strong className="font-bold text-foreground">{report.author.followers.toLocaleString("fr-FR")}</strong>{" "}
                   <span className="text-muted-foreground">Abonnés</span>
                 </span>
-                <span title={`${report.author.hearts.toLocaleString("fr-FR")} j'aime au total`}>
-                  <strong className="font-bold text-foreground">{fmtTikTok(report.author.hearts)}</strong>{" "}
+                <span title={`${fmtTikTok(report.author.hearts)} j'aime au total`}>
+                  <strong className="font-bold text-foreground">{report.author.hearts.toLocaleString("fr-FR")}</strong>{" "}
                   <span className="text-muted-foreground">J'aime</span>
                 </span>
                 <span>
