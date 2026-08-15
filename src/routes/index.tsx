@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -16,6 +16,7 @@ import {
   Search,
   Send,
   Target,
+  TrendingUp,
   
   Video as VideoIcon,
   Bookmark,
@@ -30,6 +31,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { analyzeTikTok } from "@/lib/tiktok.functions";
 import type { Report } from "@/lib/report";
+import { recordSnapshot } from "@/lib/snapshots";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -279,6 +281,18 @@ function Index() {
     }
   };
 
+  const track = (r: Report) => {
+    recordSnapshot({
+      handle: r.author.uniqueId,
+      nickname: r.author.nickname,
+      avatar: r.author.avatar,
+      at: r.fetchedAt,
+      followers: r.author.followers,
+      hearts: r.author.hearts,
+      videoCount: r.author.videoCount,
+    });
+  };
+
   const run = async (value: string) => {
     if (!value.trim() || loading) return;
     setLoading(true);
@@ -291,6 +305,7 @@ function Index() {
         setReport(null);
       } else {
         setReport(res.report);
+        track(res.report);
         lastUrl.current = value.trim();
         pushHistory(value.trim());
       }
@@ -308,6 +323,7 @@ function Index() {
     try {
       const res = await analyze({ data: { url: target } });
       if (res.report) {
+        track(res.report);
         setReport((prev) => {
           if (prev) setDeltas(diffReports(prev, res.report!));
           return res.report;
@@ -377,6 +393,15 @@ function Index() {
               {f}
             </span>
           ))}
+        </div>
+
+        <div className="mt-5">
+          <Link
+            to="/evolution"
+            className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
+          >
+            <TrendingUp className="size-3.5" /> Voir l&apos;évolution du compte
+          </Link>
         </div>
 
         {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
