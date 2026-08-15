@@ -174,6 +174,68 @@ function profileTips(
   return tips;
 }
 
+type RecentItem = { createTime: number; views: number; hashtags: string[]; enriched: boolean };
+
+const SLOTS: [string, number, number][] = [
+  ["6h-9h", 6, 9],
+  ["9h-12h", 9, 12],
+  ["12h-15h", 12, 15],
+  ["15h-18h", 15, 18],
+  ["18h-21h", 18, 21],
+  ["21h-00h", 21, 24],
+  ["00h-6h", 0, 6],
+];
+const DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+
+function timingBlock(recent: RecentItem[]) {
+  const usable = recent.filter((r) => r.createTime > 0 && r.views > 0);
+  if (usable.length < 2) return undefined;
+
+  const bucket = (keyOf: (d: Date) => string) => {
+    const map = new Map<string, { total: number; count: number }>();
+    for (const r of usable) {
+      const k = keyOf(new Date(r.createTime * 1000));
+      const cur = map.get(k) ?? { total: 0, count: 0 };
+      map.set(k, { total: cur.total + r.views, count: cur.count + 1 });
+    }
+    return [...map.entries()]
+      .map(([label, x]) => ({ label, avgViews: Math.round(x.total / x.count), count: x.count }))
+      .sort((a, b) => b.avgViews - a.avgViews);
+  };
+
+  const slots = bucket((d) => {
+    const h = d.getHours();
+    return SLOTS.find(([, a, b]) => h >= a && h < b)?.[0] ?? "00h-6h";
+  });
+  const days = bucket((d) => DAYS[d.getDay()]!);
+  const best =
+    slots[0] && days[0]
+      ? `Tes meilleures vues arrivent le ${days[0].label.toLowerCase()} sur le créneau ${slots[0].label} (${slots[0].avgViews.toLocaleString("fr-FR")} vues en moyenne).`
+      : "Pas assez de publications pour dégager un créneau fiable.";
+
+  return { best, slots, days };
+}
+
+function hashtagBlock(recent: RecentItem[]) {
+  const usable = recent.filter((r) => r.enriched && r.views > 0);
+  if (usable.length < 2) return undefined;
+  const global = usable.reduce((a, r) => a + r.views, 0) / usable.length;
+  const map = new Map<string, { total: number; count: number }>();
+  for (const r of usable)
+    for (const tag of new Set(r.hashtags.map((h) => h.toLowerCase()))) {
+      const cur = map.get(tag) ?? { total: 0, count: 0 };
+      map.set(tag, { total: cur.total + r.views, count: cur.count + 1 });
+    }
+  return [...map.entries()]
+    .map(([tag, x]) => {
+      const avgViews = Math.round(x.total / x.count);
+      return { tag, count: x.count, avgViews, lift: Number((avgViews / Math.max(global, 1)).toFixed(2)) };
+    })
+    .sort((a, b) => b.lift - a.lift)
+    .slice(0, 12);
+}
+
+
 export function buildReport(scraped: Scraped): Report {
   if (scraped.kind === "profile") {
     const vids = scraped.videos ?? [];
