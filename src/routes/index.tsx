@@ -499,6 +499,9 @@ function Index() {
               <p className="mt-1 text-sm text-muted-foreground">
                 Stats publiques réelles des {report.recent.length} publications les plus récentes.
               </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Les aperçus ne sont pas cliquables : on évite d&apos;ouvrir TikTok et de générer des vues.
+              </p>
               <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 {report.recent.map((r) => (
                   <div
