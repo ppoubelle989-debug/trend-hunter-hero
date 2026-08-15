@@ -481,20 +481,20 @@ function Index() {
                 <p className="mt-1 max-w-xl text-sm text-muted-foreground">{report.author.signature}</p>
               )}
               <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
-                <span title={report.author.following.toLocaleString("fr-FR")}>
-                  <strong className="font-bold text-foreground">{fmt(report.author.following)}</strong>{" "}
+                <span>
+                  <strong className="font-bold text-foreground">{report.author.following.toLocaleString("fr-FR")}</strong>{" "}
                   <span className="text-muted-foreground">Suivis</span>
                 </span>
-                <span title={report.author.followers.toLocaleString("fr-FR")}>
-                  <strong className="font-bold text-foreground">{fmt(report.author.followers)}</strong>{" "}
+                <span>
+                  <strong className="font-bold text-foreground">{report.author.followers.toLocaleString("fr-FR")}</strong>{" "}
                   <span className="text-muted-foreground">Abonnés</span>
                 </span>
-                <span title={report.author.hearts.toLocaleString("fr-FR")}>
-                  <strong className="font-bold text-foreground">{fmt(report.author.hearts)}</strong>{" "}
+                <span title={`${report.author.hearts.toLocaleString("fr-FR")} j'aime au total`}>
+                  <strong className="font-bold text-foreground">{fmtTikTok(report.author.hearts)}</strong>{" "}
                   <span className="text-muted-foreground">J'aime</span>
                 </span>
-                <span title={report.author.videoCount.toLocaleString("fr-FR")}>
-                  <strong className="font-bold text-foreground">{fmt(report.author.videoCount)}</strong>{" "}
+                <span>
+                  <strong className="font-bold text-foreground">{report.author.videoCount.toLocaleString("fr-FR")}</strong>{" "}
                   <span className="text-muted-foreground">Vidéos</span>
                 </span>
               </div>
