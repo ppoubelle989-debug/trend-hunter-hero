@@ -28,7 +28,7 @@ function toAuthor(user: any, stats: any): ScrapedAuthor {
     verified: Boolean(user?.verified),
     followers: num(stats?.followerCount),
     following: num(stats?.followingCount),
-    hearts: num(stats?.heartCount ?? stats?.heart),
+    hearts: Math.max(num(stats?.heartCount), num(stats?.heart)),
     videoCount: num(stats?.videoCount),
   };
 }
