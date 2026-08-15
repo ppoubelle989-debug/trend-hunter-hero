@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BadgeCheck,
   Flame,
@@ -8,6 +8,9 @@ import {
   Heart,
   Loader2,
   MessageCircle,
+  Clock,
+  Copy,
+  Check,
   Search,
   Send,
   Target,
@@ -63,6 +66,52 @@ function Index() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<Report | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("viralscan:history");
+      if (raw) setHistory(JSON.parse(raw) as string[]);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const pushHistory = (value: string) => {
+    setHistory((prev) => {
+      const next = [value, ...prev.filter((x) => x !== value)].slice(0, 6);
+      try {
+        localStorage.setItem("viralscan:history", JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
+
+  const copyReport = async (r: Report) => {
+    const lines = [
+      `ViralScan — @${r.author.uniqueId}`,
+      `Abonnés : ${r.author.followers} · Likes : ${r.author.hearts} · Vidéos : ${r.author.videoCount}`,
+      `État du compte : ${r.account.grade}`,
+      `Niche : ${r.niche.name} (${r.niche.confidence}%)`,
+      r.video ? `Score de la vidéo : ${r.video.score}/100 — ${r.video.verdict}` : "",
+      r.timing?.best ?? "",
+      "",
+      "Conseils :",
+      ...(r.tips ?? r.video?.advices ?? []).map((t) => `- ${t}`),
+      "",
+      `Hashtags à tester : ${r.suggestedHashtags.join(" ")}`,
+    ].filter(Boolean);
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* ignore */
+    }
+  };
 
   const run = async (value: string) => {
     if (!value.trim() || loading) return;
@@ -75,6 +124,7 @@ function Index() {
         setReport(null);
       } else {
         setReport(res.report);
+        pushHistory(value.trim());
       }
     } catch {
       setError("Analyse impossible pour le moment. Réessaie dans un instant.");
@@ -122,6 +172,25 @@ function Index() {
         </form>
 
         {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
+
+        {history.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <span className="text-xs text-muted-foreground">Récents :</span>
+            {history.map((h) => (
+              <button
+                key={h}
+                type="button"
+                onClick={() => {
+                  setUrl(h);
+                  void run(h);
+                }}
+                className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition hover:border-primary/50 hover:text-primary"
+              >
+                {h.replace(/^https?:\/\/(www\.)?tiktok\.com\//, "").slice(0, 28)}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
       {report && (
@@ -302,6 +371,81 @@ function Index() {
             </section>
           )}
 
+          {report.timing && (
+            <section className="surface-card p-5">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <Clock className="size-4 text-primary" /> Meilleurs moments pour publier
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">{report.timing.best}</p>
+              <div className="mt-4 grid gap-6 sm:grid-cols-2">
+                <div>
+                  <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Par créneau horaire
+                  </h3>
+                  <div className="space-y-3">
+                    {report.timing.slots.map((s, i) => (
+                      <div key={s.label}>
+                        <div className="mb-1 flex justify-between text-xs">
+                          <span>
+                            {s.label} · {s.count} vidéo(s)
+                          </span>
+                          <span className="text-muted-foreground">{fmt(s.avgViews)} vues moy.</span>
+                        </div>
+                        <Progress
+                          value={(s.avgViews / Math.max(report.timing!.slots[0]!.avgViews, 1)) * 100}
+                          className={i === 0 ? "opacity-100" : "opacity-70"}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Par jour
+                  </h3>
+                  <div className="space-y-3">
+                    {report.timing.days.map((d) => (
+                      <div key={d.label}>
+                        <div className="mb-1 flex justify-between text-xs">
+                          <span>
+                            {d.label} · {d.count} vidéo(s)
+                          </span>
+                          <span className="text-muted-foreground">{fmt(d.avgViews)} vues moy.</span>
+                        </div>
+                        <Progress value={(d.avgViews / Math.max(report.timing!.days[0]!.avgViews, 1)) * 100} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {report.hashtagStats && report.hashtagStats.length > 0 && (
+            <section className="surface-card p-5">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <Hash className="size-4 text-primary" /> Performance réelle de tes hashtags
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Comparé à ta moyenne de vues. x1,0 = dans la moyenne.
+              </p>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                {report.hashtagStats.map((h) => (
+                  <div
+                    key={h.tag}
+                    className="flex items-center justify-between rounded-lg bg-secondary/60 px-3 py-2 text-sm"
+                  >
+                    <span className="truncate">{h.tag}</span>
+                    <span className="ml-3 shrink-0 text-xs text-muted-foreground">
+                      {fmt(h.avgViews)} vues ·{" "}
+                      <span className={h.lift >= 1 ? "text-success" : "text-accent"}>x{h.lift}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           <div className="grid gap-6 md:grid-cols-2">
             <section className="surface-card p-5">
               <h2 className="flex items-center gap-2 font-semibold">
@@ -380,9 +524,15 @@ function Index() {
             </p>
           </section>
 
-          <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-            <Send className="size-3" /> Données publiques TikTok au moment de l&apos;analyse.
-          </p>
+          <div className="flex flex-col items-center gap-3">
+            <Button variant="outline" onClick={() => void copyReport(report)}>
+              {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+              {copied ? "Rapport copié" : "Copier le rapport"}
+            </Button>
+            <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+              <Send className="size-3" /> Données publiques TikTok au moment de l&apos;analyse.
+            </p>
+          </div>
         </div>
       )}
     </main>
