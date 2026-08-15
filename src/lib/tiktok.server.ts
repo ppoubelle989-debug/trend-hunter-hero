@@ -19,19 +19,37 @@ function parseUniversalData(html: string): Record<string, any> {
   return parsed.__DEFAULT_SCOPE__ ?? {};
 }
 
-function toAuthor(user: any, stats: any): ScrapedAuthor {
+/** Retourne la plus grande valeur valide entre plusieurs sources de stats
+ *  (statsV2 = chaînes exactes, stats = entiers 32 bits qui peuvent déborder). */
+function pick(sources: any[], ...keys: string[]): number {
+  let best = 0;
+  for (const src of sources) {
+    if (!src) continue;
+    for (const key of keys) {
+      const raw = src[key];
+      if (raw === undefined || raw === null || raw === "") continue;
+      const n = typeof raw === "string" ? Number(raw) : typeof raw === "number" ? raw : NaN;
+      if (Number.isFinite(n) && n > best) best = n;
+    }
+  }
+  return Math.round(best);
+}
+
+function toAuthor(user: any, ...statSources: any[]): ScrapedAuthor {
+  const s = statSources.filter(Boolean);
   return {
     uniqueId: String(user?.uniqueId ?? ""),
     nickname: String(user?.nickname ?? user?.uniqueId ?? ""),
     avatar: String(user?.avatarMedium ?? user?.avatarLarger ?? ""),
     signature: String(user?.signature ?? ""),
     verified: Boolean(user?.verified),
-    followers: num(stats?.followerCount),
-    following: num(stats?.followingCount),
-    hearts: Math.max(num(stats?.heartCount), num(stats?.heart)),
-    videoCount: num(stats?.videoCount),
+    followers: pick(s, "followerCount"),
+    following: pick(s, "followingCount"),
+    hearts: pick(s, "heartCount", "heart", "diggCount"),
+    videoCount: pick(s, "videoCount"),
   };
 }
+
 
 export function normalizeTikTokUrl(input: string): { url: string; kind: "video" | "profile" } {
   let raw = input.trim();
