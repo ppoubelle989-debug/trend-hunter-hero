@@ -1,39 +1,9 @@
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
-export type ScrapedVideo = {
-  kind: "video";
-  id: string;
-  url: string;
-  desc: string;
-  createTime: number;
-  duration: number;
-  cover: string;
-  music: string;
-  hashtags: string[];
-  views: number;
-  likes: number;
-  comments: number;
-  shares: number;
-  saves: number;
-  author: ScrapedAuthor;
-};
+import type { Scraped, ScrapedAuthor } from "./tiktok.types";
 
-export type ScrapedAuthor = {
-  uniqueId: string;
-  nickname: string;
-  avatar: string;
-  signature: string;
-  verified: boolean;
-  followers: number;
-  following: number;
-  hearts: number;
-  videoCount: number;
-};
-
-export type ScrapedProfile = { kind: "profile"; url: string; author: ScrapedAuthor };
-
-export type Scraped = ScrapedVideo | ScrapedProfile;
+export type { Scraped } from "./tiktok.types";
 
 function num(v: unknown): number {
   const n = typeof v === "string" ? Number(v) : typeof v === "number" ? v : 0;
