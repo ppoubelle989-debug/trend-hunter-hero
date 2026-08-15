@@ -8,8 +8,8 @@ export function AlertEvidenceList({
   evidence,
   tags,
 }: {
-  evidence?: AlertEvidence[];
-  tags?: string[];
+  evidence?: AlertEvidence[] | undefined;
+  tags?: string[] | undefined;
 }) {
   if (!evidence || evidence.length === 0) return null;
   return (
