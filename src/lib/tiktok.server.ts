@@ -1,7 +1,7 @@
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
-import type { Scraped, ScrapedAuthor } from "./tiktok.types";
+import type { ProfileVideo, Scraped, ScrapedAuthor } from "./tiktok.types";
 
 export type { Scraped } from "./tiktok.types";
 
@@ -72,6 +72,76 @@ async function fetchHtml(url: string): Promise<string> {
   return res.text();
 }
 
+function tagsFromText(text: string): string[] {
+  return Array.from(new Set((text.match(/#[\p{L}\p{N}_]+/gu) ?? []).map((t) => t.toLowerCase())));
+}
+
+async function fetchVideoDetail(id: string, uniqueId: string): Promise<Partial<ProfileVideo> | null> {
+  try {
+    const html = await fetchHtml(`https://www.tiktok.com/@${uniqueId}/video/${id}`);
+    const scope = parseUniversalData(html);
+    const item = scope["webapp.video-detail"]?.itemInfo?.itemStruct;
+    if (!item) return null;
+    const stats = item.statsV2 ?? item.stats ?? {};
+    return {
+      desc: String(item.desc ?? ""),
+      duration: num(item.video?.duration),
+      createTime: num(item.createTime),
+      views: num(stats.playCount),
+      likes: num(stats.diggCount),
+      comments: num(stats.commentCount),
+      shares: num(stats.shareCount) + num(stats.repostCount),
+      saves: num(stats.collectCount),
+      enriched: true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchProfileVideos(uniqueId: string): Promise<ProfileVideo[]> {
+  if (!uniqueId) return [];
+  let list: any[] = [];
+  try {
+    const html = await fetchHtml(`https://www.tiktok.com/embed/@${uniqueId}`);
+    const match = html.match(/id="__FRONTITY_CONNECT_STATE__"[^>]*>([\s\S]*?)<\/script>/);
+    if (!match || !match[1]) return [];
+    const state = JSON.parse(match[1]) as any;
+    const pages = Object.values(state?.source?.data ?? {}) as any[];
+    list = (pages.find((p) => Array.isArray(p?.videoList))?.videoList ?? []).slice(0, 8);
+  } catch {
+    return [];
+  }
+
+  const base: ProfileVideo[] = list.map((v: any) => ({
+    id: String(v?.id ?? ""),
+    url: `https://www.tiktok.com/@${uniqueId}/video/${String(v?.id ?? "")}`,
+    desc: String(v?.desc ?? ""),
+    cover: String(v?.coverUrl ?? v?.originCoverUrl ?? ""),
+    views: num(v?.playCount),
+    likes: 0,
+    comments: 0,
+    shares: 0,
+    saves: 0,
+    duration: num(v?.duration),
+    createTime: num(v?.createTime),
+    hashtags: tagsFromText(String(v?.desc ?? "")),
+    enriched: false,
+  }));
+
+  const enriched = await Promise.all(
+    base.map(async (v) => {
+      const extra = await fetchVideoDetail(v.id, uniqueId);
+      if (!extra) return v;
+      const merged = { ...v, ...extra };
+      merged.hashtags = tagsFromText(merged.desc);
+      if (!merged.views) merged.views = v.views;
+      return merged;
+    }),
+  );
+  return enriched;
+}
+
 export async function scrapeTikTok(input: string): Promise<Scraped> {
   const { url } = normalizeTikTokUrl(input);
   const html = await fetchHtml(url);
@@ -112,7 +182,9 @@ export async function scrapeTikTok(input: string): Promise<Scraped> {
 
   const userDetail = scope["webapp.user-detail"]?.userInfo;
   if (userDetail?.user) {
-    return { kind: "profile", url, author: toAuthor(userDetail.user, userDetail.stats) };
+    const author = toAuthor(userDetail.user, userDetail.statsV2 ?? userDetail.stats);
+    const videos = await fetchProfileVideos(author.uniqueId);
+    return { kind: "profile", url, author, videos };
   }
 
   throw new Error("Compte ou vidéo introuvable — vérifie que le contenu est public.");

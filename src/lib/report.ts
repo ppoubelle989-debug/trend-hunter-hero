@@ -5,7 +5,7 @@ import {
   suggestHashtags,
   type VideoEntry,
 } from "./analysis";
-import type { Scraped, ScrapedAuthor } from "./tiktok.types";
+import type { ProfileVideo, Scraped, ScrapedAuthor } from "./tiktok.types";
 
 export type Report = {
   kind: "video" | "profile";
@@ -21,6 +21,24 @@ export type Report = {
     grade: string;
     insights: string[];
   };
+  recent?: {
+    id: string;
+    url: string;
+    desc: string;
+    cover: string;
+    publishedAt: string;
+    views: number;
+    likes: number;
+    comments: number;
+    shares: number;
+    saves: number;
+    engagement: number;
+    score: number;
+    verdict: string;
+    hashtags: string[];
+    enriched: boolean;
+  }[];
+  tips?: string[];
   video?: {
     id: string;
     desc: string;
@@ -87,13 +105,118 @@ function accountBlock(author: ScrapedAuthor, text: string) {
   };
 }
 
+
+function profileTips(
+  author: ScrapedAuthor,
+  recent: { views: number; likes: number; comments: number; shares: number; saves: number; desc: string; hashtags: string[]; enriched: boolean; publishedAt: string }[],
+  niche: string,
+): string[] {
+  const tips: string[] = [];
+  const scored = recent.filter((r) => r.enriched && r.views > 0);
+  if (scored.length === 0) {
+    tips.push("Publie régulièrement et relance l'analyse : les stats détaillées des vidéos arrivent quelques heures après publication.");
+    return tips;
+  }
+  const avgViews = scored.reduce((a, r) => a + r.views, 0) / scored.length;
+  const best = [...scored].sort((a, b) => b.views - a.views)[0]!;
+  const worst = [...scored].sort((a, b) => a.views - b.views)[0]!;
+  const eng =
+    scored.reduce((a, r) => a + (r.likes + r.comments + r.shares + r.saves) / Math.max(r.views, 1), 0) /
+    scored.length;
+  const commentRate = scored.reduce((a, r) => a + r.comments / Math.max(r.views, 1), 0) / scored.length;
+  const shareRate = scored.reduce((a, r) => a + r.shares / Math.max(r.views, 1), 0) / scored.length;
+  const saveRate = scored.reduce((a, r) => a + r.saves / Math.max(r.views, 1), 0) / scored.length;
+
+  tips.push(
+    `Moyenne de ${Math.round(avgViews).toLocaleString("fr-FR")} vues sur les ${scored.length} dernières vidéos. Ta meilleure fait x${(best.views / Math.max(avgViews, 1)).toFixed(1)} la moyenne : reprends son accroche et son format.`,
+  );
+  if (best.views > worst.views * 3)
+    tips.push(
+      `Écart énorme entre ta meilleure (${best.views.toLocaleString("fr-FR")} vues) et ta plus faible (${worst.views.toLocaleString("fr-FR")} vues) : arrête le format de la moins bonne et double sur celui qui marche.`,
+    );
+  tips.push(
+    eng * 100 >= 8
+      ? `Engagement moyen de ${(eng * 100).toFixed(1)}% : très bon, pousse maintenant le volume (1 vidéo/jour).`
+      : `Engagement moyen de ${(eng * 100).toFixed(1)}% : vise 8%+ en posant une question claire dans les 3 premières secondes.`,
+  );
+  if (shareRate * 100 < 0.5)
+    tips.push("Peu de partages : ajoute une info utile ou drôle à envoyer à un ami, c'est le signal n°1 de l'algorithme.");
+  if (saveRate * 100 < 0.8)
+    tips.push("Peu d'enregistrements : transforme un post en tuto/liste (\"3 astuces pour…\"), c'est ce qu'on sauvegarde.");
+  if (commentRate * 100 < 0.4)
+    tips.push("Peu de commentaires : termine par une question fermée (A ou B) plutôt qu'un simple \"dis-moi tout\".");
+  const noTags = scored.filter((r) => r.hashtags.length === 0).length;
+  if (noTags > 0)
+    tips.push(`${noTags} vidéo(s) sans hashtag : mets-en 3 à 5 ciblés ${niche !== "Non identifiée" ? `sur la niche ${niche}` : "sur ton sujet"}.`);
+  const shortDesc = scored.filter((r) => r.desc.trim().length < 15).length;
+  if (shortDesc > 0)
+    tips.push(`${shortDesc} vidéo(s) avec une description quasi vide : écris une phrase d'accroche, elle sert au référencement TikTok.`);
+  const dates = scored.map((r) => r.publishedAt).filter(Boolean).sort();
+  if (dates.length >= 2) {
+    const days = (new Date(dates[dates.length - 1]!).getTime() - new Date(dates[0]!).getTime()) / 86400000;
+    const perWeek = days > 0 ? (dates.length / days) * 7 : dates.length;
+    tips.push(
+      perWeek >= 4
+        ? `Rythme de ~${perWeek.toFixed(1)} vidéos/semaine : bon rythme, garde-le stable.`
+        : `Rythme de ~${perWeek.toFixed(1)} vidéos/semaine : monte à 4-5 pour donner plus de chances à l'algorithme.`,
+    );
+  }
+  if (author.followers > 0 && avgViews < author.followers * 0.2)
+    tips.push("Tes vidéos touchent moins de 20% de tes abonnés : tes 3 premières secondes ne retiennent pas, coupe l'intro.");
+  return tips;
+}
+
 export function buildReport(scraped: Scraped): Report {
   if (scraped.kind === "profile") {
-    const text = `${scraped.author.nickname} ${scraped.author.signature}`;
-    const niche = detectNiche([
-      { title: scraped.author.nickname, description: scraped.author.signature } as VideoEntry,
-    ]);
+    const vids = scraped.videos ?? [];
+    const entries: VideoEntry[] = vids.map((v: ProfileVideo) => ({
+      id: v.id,
+      title: v.desc.slice(0, 80),
+      url: v.url,
+      description: `${v.desc} ${v.hashtags.join(" ")}`,
+      date: v.createTime ? new Date(v.createTime * 1000).toISOString().slice(0, 10) : "",
+      views: v.views,
+      likes: v.likes,
+      comments: v.comments,
+      shares: v.shares,
+      saves: v.saves,
+      followers: scraped.author.followers,
+    }));
+
+    const text = `${scraped.author.nickname} ${scraped.author.signature} ${entries
+      .map((e) => e.description)
+      .join(" ")}`;
+    const niche = detectNiche(
+      entries.length
+        ? entries
+        : [{ title: scraped.author.nickname, description: scraped.author.signature } as VideoEntry],
+    );
     const { block, tags } = accountBlock(scraped.author, text);
+
+    const recent = vids.map((v, i) => {
+      const entry = entries[i]!;
+      const s = scoreVideo(entry);
+      return {
+        id: v.id,
+        url: v.url,
+        desc: v.desc,
+        cover: v.cover,
+        publishedAt: entry.date,
+        views: v.views,
+        likes: v.likes,
+        comments: v.comments,
+        shares: v.shares,
+        saves: v.saves,
+        engagement: Number(s.engagement.toFixed(2)),
+        score: v.enriched ? s.score : 0,
+        verdict: v.enriched ? s.verdict : "Stats partielles",
+        hashtags: v.hashtags,
+        enriched: v.enriched,
+      };
+    });
+
+    const tips = profileTips(scraped.author, recent, niche.name);
+
     return {
       kind: "profile",
       url: scraped.url,
@@ -101,6 +224,8 @@ export function buildReport(scraped: Scraped): Report {
       niche,
       suggestedHashtags: suggestHashtags(niche.name, tags),
       account: block,
+      recent,
+      tips,
     };
   }
 

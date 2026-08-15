@@ -231,6 +231,77 @@ function Index() {
             </section>
           )}
 
+          {report.recent && report.recent.length > 0 && (
+            <section className="surface-card p-5">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <VideoIcon className="size-4 text-primary" /> Dernières vidéos
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Stats publiques réelles des {report.recent.length} publications les plus récentes.
+              </p>
+              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                {report.recent.map((r) => (
+                  <a
+                    key={r.id}
+                    href={r.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group overflow-hidden rounded-xl bg-secondary/50 transition hover:bg-secondary"
+                  >
+                    <div className="relative aspect-[9/16] w-full overflow-hidden">
+                      {r.cover ? (
+                        <img
+                          src={r.cover}
+                          alt={r.desc ? `Aperçu : ${r.desc.slice(0, 60)}` : "Aperçu de la vidéo TikTok"}
+                          className="size-full object-cover transition group-hover:scale-105"
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <div className="flex size-full items-center justify-center text-muted-foreground">
+                          <VideoIcon className="size-6" />
+                        </div>
+                      )}
+                      {r.enriched && (
+                        <span
+                          className={`absolute right-2 top-2 rounded-md bg-background/85 px-1.5 py-0.5 text-xs font-bold ${scoreTone(r.score)}`}
+                        >
+                          {r.score}
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-2">
+                      <p className="line-clamp-2 text-xs text-muted-foreground">
+                        {r.desc || "Sans description"}
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                        <span>{fmt(r.views)} vues</span>
+                        {r.enriched && <span>{fmt(r.likes)} likes</span>}
+                        {r.enriched && <span>{r.engagement}% eng.</span>}
+                      </div>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {report.tips && report.tips.length > 0 && (
+            <section className="surface-card p-5">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <Flame className="size-4 text-primary" /> Conseils pour progresser
+              </h2>
+              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                {report.tips.map((t) => (
+                  <li key={t} className="flex gap-2">
+                    <span className="text-primary">→</span>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <div className="grid gap-6 md:grid-cols-2">
             <section className="surface-card p-5">
               <h2 className="flex items-center gap-2 font-semibold">
