@@ -28,6 +28,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
+import { AlertEvidenceList } from "@/components/alert-evidence";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -1287,6 +1288,7 @@ function AlertsPanel({
                         <li key={i}>• {c}</li>
                       ))}
                     </ul>
+                    <AlertEvidenceList evidence={a.evidence} tags={a.triggerTags} />
                     <p className="mt-2 text-[11px] text-muted-foreground/70">
                       {new Date(a.at).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}
                     </p>
