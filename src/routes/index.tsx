@@ -401,7 +401,10 @@ function Index() {
       hearts: r.author.hearts,
       videoCount: r.author.videoCount,
     });
+    const found = detectAlerts(r);
+    setAlerts(found.length ? found : loadAlerts(r.author.uniqueId));
   };
+
 
   const run = async (value: string) => {
     if (!value.trim() || loading) return;
