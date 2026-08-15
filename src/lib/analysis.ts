@@ -32,45 +32,83 @@ export function extractHashtags(text: string): string[] {
 }
 
 export const NICHES: { name: string; keywords: string[] }[] = [
-  { name: "Humour / Sketch", keywords: ["drole", "drôle", "humour", "sketch", "blague", "rire", "fyp", "comedie", "comédie"] },
-  { name: "Fitness / Sport", keywords: ["fitness", "muscu", "sport", "gym", "workout", "abdos", "running", "proteine", "protéine"] },
-  { name: "Beauté / Mode", keywords: ["makeup", "maquillage", "beaute", "beauté", "skincare", "mode", "outfit", "ootd", "coiffure"] },
-  { name: "Business / Argent", keywords: ["business", "argent", "money", "entrepreneur", "ecommerce", "dropshipping", "freelance", "investir", "finance"] },
-  { name: "Tech / IA", keywords: ["tech", "ia", "ai", "code", "dev", "iphone", "app", "logiciel", "chatgpt"] },
-  { name: "Cuisine / Food", keywords: ["cuisine", "recette", "food", "resto", "manger", "gateau", "gâteau", "chef"] },
-  { name: "Voyage / Lifestyle", keywords: ["voyage", "travel", "vlog", "lifestyle", "routine", "hotel", "plage", "aventure"] },
-  { name: "Gaming", keywords: ["gaming", "game", "fortnite", "minecraft", "gta", "jeu", "twitch", "setup"] },
-  { name: "Éducation / Astuces", keywords: ["astuce", "tuto", "apprendre", "conseil", "savoir", "explication", "etude", "école", "ecole"] },
-  { name: "Musique / Danse", keywords: ["musique", "music", "danse", "dance", "chanson", "son", "beat", "rap"] },
+  { name: "Humour / Sketch", keywords: ["drole", "humour", "sketch", "blague", "rire", "comedie", "parodie", "humoriste", "lol", "mdr", "punchline"] },
+  { name: "Fitness / Sport", keywords: ["fitness", "muscu", "musculation", "sport", "gym", "workout", "abdos", "running", "proteine", "seche", "cardio", "football", "basket", "boxe"] },
+  { name: "Beaute / Mode", keywords: ["makeup", "maquillage", "beaute", "skincare", "mode", "outfit", "ootd", "coiffure", "ongles", "parfum", "cheveux", "shein", "haul"] },
+  { name: "Business / Argent", keywords: ["business", "argent", "money", "entrepreneur", "ecommerce", "dropshipping", "freelance", "investir", "finance", "crypto", "bourse", "salaire", "cash", "vendre", "client", "clients"] },
+  { name: "Tech / IA", keywords: ["tech", "ia", "ai", "intelligence artificielle", "code", "coder", "developpeur", "iphone", "android", "application", "logiciel", "chatgpt", "midjourney", "prompt", "saas", "informatique", "pc gamer"] },
+  { name: "Cuisine / Food", keywords: ["cuisine", "recette", "food", "resto", "restaurant", "manger", "gateau", "chef", "patisserie", "burger", "dessert", "cuisiner"] },
+  { name: "Voyage / Lifestyle", keywords: ["voyage", "travel", "vlog", "lifestyle", "routine", "hotel", "plage", "aventure", "dubai", "bali", "roadtrip", "expat"] },
+  { name: "Gaming", keywords: ["gaming", "gameplay", "fortnite", "minecraft", "gta", "jeu", "jeux", "twitch", "setup", "valorant", "fifa", "console", "gamer"] },
+  { name: "Education / Astuces", keywords: ["astuce", "astuces", "tuto", "tutoriel", "apprendre", "conseil", "conseils", "explication", "etude", "etudes", "ecole", "cours", "revision", "bac"] },
+  { name: "Musique / Danse", keywords: ["musique", "music", "danse", "dance", "chanson", "chante", "beat", "rap", "clip", "concert", "freestyle", "dj"] },
+  { name: "Famille / Couple", keywords: ["couple", "famille", "bebe", "maman", "papa", "enfant", "enfants", "grossesse", "mariage", "relation"] },
+  { name: "Animaux", keywords: ["chat", "chien", "chiot", "chaton", "animal", "animaux", "cheval", "veterinaire", "adoption"] },
+  { name: "Auto / Moto", keywords: ["voiture", "auto", "moto", "bmw", "mercedes", "audi", "permis", "tuning", "supercar"] },
 ];
 
 export const HASHTAG_BANK: Record<string, string[]> = {
   "Humour / Sketch": ["#humour", "#sketch", "#pourtoi", "#drole", "#fyp"],
   "Fitness / Sport": ["#fitness", "#muscu", "#transformation", "#gymtok", "#motivation"],
-  "Beauté / Mode": ["#makeup", "#skincare", "#ootd", "#beautytok", "#modefemme"],
+  "Beaute / Mode": ["#makeup", "#skincare", "#ootd", "#beautytok", "#modefemme"],
   "Business / Argent": ["#business", "#entrepreneur", "#argentenligne", "#mindset", "#ecommerce"],
   "Tech / IA": ["#tech", "#ia", "#astucetech", "#apps", "#techtok"],
   "Cuisine / Food": ["#recette", "#foodtok", "#cuisinefacile", "#gourmand", "#food"],
   "Voyage / Lifestyle": ["#voyage", "#travel", "#vlog", "#lifestyle", "#roadtrip"],
   Gaming: ["#gaming", "#gamertok", "#gameplay", "#setup", "#jeuxvideo"],
-  "Éducation / Astuces": ["#astuce", "#tuto", "#apprendresurtiktok", "#conseil", "#savoir"],
+  "Education / Astuces": ["#astuce", "#tuto", "#apprendresurtiktok", "#conseil", "#savoir"],
   "Musique / Danse": ["#musique", "#danse", "#dancechallenge", "#son", "#coverchallenge"],
-  Générique: ["#pourtoi", "#fyp", "#viral", "#tiktokfrance", "#tendance"],
+  "Famille / Couple": ["#couple", "#famille", "#momtok", "#viedemaman", "#enfants"],
+  Animaux: ["#chat", "#chien", "#animaux", "#petsoftiktok", "#dogtok"],
+  "Auto / Moto": ["#voiture", "#auto", "#moto", "#cartok", "#tuning"],
+  Generique: ["#pourtoi", "#fyp", "#viral", "#tiktokfrance", "#tendance"],
 };
 
+function normalize(text: string) {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+function countKeyword(tokens: string[], normText: string, keyword: string) {
+  const k = normalize(keyword);
+  if (k.includes(" ")) return normText.includes(k) ? 2 : 0;
+  return tokens.filter((t) => t === k).length;
+}
+
 export function detectNiche(videos: VideoEntry[]) {
-  const text = videos.map((v) => `${v.title} ${v.description}`).join(" ").toLowerCase();
+  const raw = videos.map((v) => `${v.title} ${v.description}`).join(" ");
+  const normText = normalize(raw);
+  const tokens = normText.split(" ").filter(Boolean);
+
   const scores = NICHES.map((n) => ({
     name: n.name,
-    hits: n.keywords.reduce((acc, k) => acc + (text.includes(k) ? 1 : 0), 0),
+    hits: n.keywords.reduce((acc, k) => acc + countKeyword(tokens, normText, k), 0),
   })).sort((a, b) => b.hits - a.hits);
-  const total = scores.reduce((a, b) => a + b.hits, 0) || 1;
+
+  const total = scores.reduce((a, b) => a + b.hits, 0);
   const top = scores[0];
-  return {
-    name: top && top.hits > 0 ? top.name : "Non identifiée",
-    confidence: Math.round(((top?.hits ?? 0) / total) * 100),
-    ranking: scores.filter((s) => s.hits > 0).slice(0, 3),
-  };
+  const second = scores[1];
+  const hits = top?.hits ?? 0;
+
+  // Pas assez de signaux exploitables : on n'invente pas une niche.
+  if (!top || hits < 2 || total === 0) {
+    return {
+      name: hits >= 1 && top ? `${top.name} (à confirmer)` : "Non identifiée",
+      confidence: hits >= 1 ? 25 : 0,
+      ranking: scores.filter((s) => s.hits > 0).slice(0, 3),
+    };
+  }
+
+  const share = hits / total;
+  const margin = second && second.hits > 0 ? hits / (hits + second.hits) : 1;
+  const volume = Math.min(1, hits / 6);
+  const confidence = Math.round(Math.min(95, share * 45 + margin * 30 + volume * 25));
+
+  return { name: top.name, confidence, ranking: scores.filter((s) => s.hits > 0).slice(0, 3) };
 }
 
 export function scoreVideo(v: VideoEntry): Scored {
