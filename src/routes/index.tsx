@@ -59,6 +59,15 @@ function fmt(n: number) {
   return String(Math.round(n));
 }
 
+// Format identique à TikTok : troncature à 1 décimale (36 745 -> 36.7K)
+function fmtTikTok(n: number) {
+  const trunc = (v: number) => (Math.floor(v * 10) / 10).toFixed(1).replace(/\.0$/, "");
+  if (n >= 1_000_000_000) return `${trunc(n / 1_000_000_000)}B`;
+  if (n >= 1_000_000) return `${trunc(n / 1_000_000)}M`;
+  if (n >= 10_000) return `${trunc(n / 1_000)}K`;
+  return n.toLocaleString("fr-FR");
+}
+
 function StatPill({ icon, value }: { icon: React.ReactNode; value: string }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-secondary/70 px-1.5 py-0.5 text-[10px] font-semibold text-foreground/90">
