@@ -876,6 +876,10 @@ function Index() {
             </section>
           )}
 
+          {report.kind === "profile" && report.topVideos && (
+            <HookGenerator report={report} />
+          )}
+
           {report.monetization && (
             <section className="surface-card surface-card-hover p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-semibold">
