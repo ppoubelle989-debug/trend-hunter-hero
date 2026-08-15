@@ -76,13 +76,15 @@ export type Report = {
       }
     | undefined;
   tips?: string[];
-  topVideos?: {
-    byViews: TopVideoItem[];
-    byEngagement: TopVideoItem[];
-    byShares: TopVideoItem[];
-    patterns: { label: string; value: string }[];
-    takeaways: string[];
-  };
+  topVideos?:
+    | {
+        byViews: TopVideoItem[];
+        byEngagement: TopVideoItem[];
+        byShares: TopVideoItem[];
+        patterns: { label: string; value: string }[];
+        takeaways: string[];
+      }
+    | undefined;
 
   video?: {
     id: string;
