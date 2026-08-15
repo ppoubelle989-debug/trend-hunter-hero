@@ -7,6 +7,18 @@ import {
 } from "./analysis";
 import type { ProfileVideo, Scraped, ScrapedAuthor } from "./tiktok.types";
 
+export type TopVideoItem = {
+  id: string;
+  desc: string;
+  cover: string;
+  views: number;
+  likes: number;
+  engagement: number;
+  duration: number;
+  hashtags: string[];
+  reason: string;
+};
+
 export type Report = {
   kind: "video" | "profile";
   url: string;
