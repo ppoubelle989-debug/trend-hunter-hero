@@ -184,6 +184,7 @@ export async function scrapeTikTok(input: string): Promise<Scraped> {
   if (userDetail?.user) {
     const author = toAuthor(userDetail.user, userDetail.statsV2 ?? userDetail.stats);
     const videos = await fetchProfileVideos(author.uniqueId);
+    console.log("[tiktok] profile videos:", author.uniqueId, videos.length);
     return { kind: "profile", url, author, videos };
   }
 
