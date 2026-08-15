@@ -499,21 +499,21 @@ function Index() {
               <p className="mt-1 text-sm text-muted-foreground">
                 Stats publiques réelles des {report.recent.length} publications les plus récentes.
               </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Les aperçus ne sont pas cliquables : on évite d&apos;ouvrir TikTok et de générer des vues.
+              </p>
               <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 {report.recent.map((r) => (
-                  <a
+                  <div
                     key={r.id}
-                    href={r.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group overflow-hidden rounded-xl bg-secondary/50 transition hover:bg-secondary"
+                    className="group overflow-hidden rounded-xl bg-secondary/50"
                   >
                     <div className="relative aspect-[9/16] w-full overflow-hidden">
                       {r.cover ? (
                         <img
                           src={r.cover}
                           alt={r.desc ? `Aperçu : ${r.desc.slice(0, 60)}` : "Aperçu de la vidéo TikTok"}
-                          className="size-full object-cover transition group-hover:scale-105"
+                          className="size-full object-cover"
                           loading="lazy"
                           referrerPolicy="no-referrer"
                         />
@@ -540,7 +540,7 @@ function Index() {
                         {r.enriched && <span>{r.engagement}% eng.</span>}
                       </div>
                     </div>
-                  </a>
+                  </div>
                 ))}
               </div>
             </section>
@@ -643,14 +643,9 @@ function Index() {
                     {rawRows.map((r) => (
                       <tr key={r.id} className="border-b border-border/50 last:border-0">
                         <td className="max-w-[220px] py-2 pr-3">
-                          <a
-                            href={r.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="line-clamp-1 text-foreground hover:text-primary"
-                          >
+                          <span className="line-clamp-1 text-foreground">
                             {r.desc || "Sans description"}
-                          </a>
+                          </span>
                         </td>
                         <td className="py-2 pr-3 tabular-nums">{r.views.toLocaleString("fr-FR")}</td>
                         <td className="py-2 pr-3 tabular-nums">
