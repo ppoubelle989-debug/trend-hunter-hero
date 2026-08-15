@@ -125,23 +125,48 @@ function scoreTone(score: number) {
   return "text-accent";
 }
 
+type DeltaItem = {
+  id: string;
+  label: string;
+  cover?: string;
+  views: number;
+  likes: number;
+};
+
 type Deltas = {
   at: string;
   followers: number;
   hearts: number;
   views: number;
   likes: number;
+  items: DeltaItem[];
 };
+
+function shortLabel(desc?: string, id?: string) {
+  const clean = (desc ?? "").replace(/#\S+/g, "").trim();
+  if (clean) return clean.length > 48 ? `${clean.slice(0, 48)}…` : clean;
+  return id ? `Vidéo ${id.slice(-6)}` : "Vidéo";
+}
 
 function diffReports(prev: Report, next: Report): Deltas {
   let views = 0;
   let likes = 0;
+  const items: DeltaItem[] = [];
 
   if (next.kind === "video" && prev.kind === "video") {
     // même vidéo uniquement, sinon aucun écart
     if (next.video && prev.video && next.video.id === prev.video.id) {
       views = next.video.views - prev.video.views;
       likes = next.video.likes - prev.video.likes;
+      if (views !== 0 || likes !== 0) {
+        items.push({
+          id: next.video.id,
+          label: shortLabel(next.video.desc, next.video.id),
+          cover: next.video.cover,
+          views,
+          likes,
+        });
+      }
     }
   } else {
     // on ne compare que les vidéos présentes dans les deux analyses
@@ -149,9 +174,15 @@ function diffReports(prev: Report, next: Report): Deltas {
     for (const v of next.recent ?? []) {
       const old = before.get(v.id);
       if (!old) continue;
-      views += v.views - old.views;
-      likes += v.likes - old.likes;
+      const dv = v.views - old.views;
+      const dl = v.likes - old.likes;
+      views += dv;
+      likes += dl;
+      if (dv !== 0 || dl !== 0) {
+        items.push({ id: v.id, label: shortLabel(v.desc, v.id), cover: v.cover, views: dv, likes: dl });
+      }
     }
+    items.sort((a, b) => b.views - a.views);
   }
 
   return {
@@ -160,8 +191,10 @@ function diffReports(prev: Report, next: Report): Deltas {
     hearts: next.author.hearts - prev.author.hearts,
     views,
     likes,
+    items,
   };
 }
+
 
 
 function DeltaChip({ label, value }: { label: string; value: number }) {
@@ -399,7 +432,35 @@ function Index() {
                 Actualiser
               </Button>
             </div>
+
+            {deltas && deltas.items.length > 0 && (
+              <div className="w-full space-y-2 border-t border-border/50 pt-3">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  Où ça a bougé depuis la dernière mise à jour
+                </p>
+                <ul className="space-y-2">
+                  {deltas.items.map((it) => (
+                    <li key={it.id} className="flex items-center gap-3">
+                      {it.cover ? (
+                        <img
+                          src={it.cover}
+                          alt=""
+                          className="h-10 w-7 shrink-0 rounded object-cover"
+                          loading="lazy"
+                        />
+                      ) : null}
+                      <span className="min-w-0 flex-1 truncate text-xs text-foreground/80">{it.label}</span>
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <DeltaChip label="vues" value={it.views} />
+                        <DeltaChip label="likes" value={it.likes} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
+
 
           <section className="surface-card flex flex-wrap items-center gap-4 p-5">
             {report.author.avatar && (
