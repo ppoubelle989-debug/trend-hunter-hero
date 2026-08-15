@@ -640,14 +640,9 @@ function Index() {
                     {rawRows.map((r) => (
                       <tr key={r.id} className="border-b border-border/50 last:border-0">
                         <td className="max-w-[220px] py-2 pr-3">
-                          <a
-                            href={r.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="line-clamp-1 text-foreground hover:text-primary"
-                          >
+                          <span className="line-clamp-1 text-foreground">
                             {r.desc || "Sans description"}
-                          </a>
+                          </span>
                         </td>
                         <td className="py-2 pr-3 tabular-nums">{r.views.toLocaleString("fr-FR")}</td>
                         <td className="py-2 pr-3 tabular-nums">
