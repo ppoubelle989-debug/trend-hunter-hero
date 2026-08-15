@@ -30,6 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { analyzeTikTok } from "@/lib/tiktok.functions";
 import type { Report } from "@/lib/report";
+import { generateHooks } from "@/lib/hook-generator";
 import { recordSnapshot } from "@/lib/snapshots";
 
 export const Route = createFileRoute("/")({
