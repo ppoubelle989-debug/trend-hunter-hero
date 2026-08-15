@@ -11,6 +11,7 @@ import {
   Clock,
   Copy,
   Database,
+  Trophy,
   Check,
   Search,
   Send,
@@ -402,6 +403,78 @@ function Index() {
                   </a>
                 ))}
               </div>
+            </section>
+          )}
+
+          {report.monetization && (
+            <section className="surface-card p-5">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <Trophy className="size-4 text-primary" /> Objectif 10 000 abonnés (monétisation)
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {report.monetization.reached
+                  ? "Palier atteint : tu peux demander l'accès au programme Creator Rewards."
+                  : `Il te manque ${report.monetization.missing.toLocaleString("fr-FR")} abonnés pour débloquer la monétisation.`}
+              </p>
+
+              <Progress
+                className="mt-4"
+                value={Math.min(100, (report.monetization.followers / 10000) * 100)}
+              />
+              <div className="mt-2 flex justify-between text-xs text-muted-foreground">
+                <span>{report.monetization.followers.toLocaleString("fr-FR")} abonnés</span>
+                <span>10 000</span>
+              </div>
+
+              {!report.monetization.reached && report.monetization.videosNeeded > 0 && (
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {[
+                    { k: "Abonnés / vidéo", v: `~${report.monetization.newFollowersPerVideo}` },
+                    { k: "Vidéos restantes", v: `~${report.monetization.videosNeeded}` },
+                    { k: "Délai estimé", v: `~${report.monetization.weeksNeeded} sem.` },
+                    { k: "Rythme visé", v: `${report.monetization.postsPerWeek}/sem.` },
+                  ].map((c) => (
+                    <div key={c.k} className="rounded-xl bg-secondary/50 p-3">
+                      <p className="text-xs text-muted-foreground">{c.k}</p>
+                      <p className="mt-1 text-lg font-semibold">{c.v}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-5 grid gap-5 lg:grid-cols-2">
+                <div>
+                  <h3 className="text-sm font-medium">Conditions de monétisation</h3>
+                  <ul className="mt-3 space-y-2 text-sm">
+                    {report.monetization.requirements.map((r) => (
+                      <li key={r.label} className="flex gap-2">
+                        <span className={r.done ? "text-success" : "text-muted-foreground"}>
+                          {r.done ? "✓" : "○"}
+                        </span>
+                        <span>
+                          <span className="font-medium">{r.label}</span>
+                          <span className="block text-xs text-muted-foreground">{r.detail}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium">Plan d'action</h3>
+                  <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                    {report.monetization.steps.map((t) => (
+                      <li key={t} className="flex gap-2">
+                        <span className="text-primary">→</span>
+                        <span>{t}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Estimation basée sur tes vues réelles récentes, avec une conversion moyenne de 1,2 % des vues en
+                abonnés.
+              </p>
             </section>
           )}
 

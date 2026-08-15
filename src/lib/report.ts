@@ -48,6 +48,21 @@ export type Report = {
       }
     | undefined;
   hashtagStats?: { tag: string; count: number; avgViews: number; lift: number }[] | undefined;
+  monetization?:
+    | {
+        followers: number;
+        missing: number;
+        reached: boolean;
+        avgViews: number;
+        viewsPerMonth: number;
+        newFollowersPerVideo: number;
+        videosNeeded: number;
+        weeksNeeded: number;
+        postsPerWeek: number;
+        requirements: { label: string; done: boolean; detail: string }[];
+        steps: string[];
+      }
+    | undefined;
   tips?: string[];
 
   video?: {
@@ -177,6 +192,94 @@ function profileTips(
   return tips;
 }
 
+function monetizationBlock(
+  author: ScrapedAuthor,
+  recent: { views: number; likes: number; comments: number; shares: number; saves: number; enriched: boolean; publishedAt: string }[],
+) {
+  const scored = recent.filter((r) => r.enriched && r.views > 0);
+  const followers = author.followers;
+  const missing = Math.max(0, 10000 - followers);
+  const avgViews = scored.length ? scored.reduce((a, r) => a + r.views, 0) / scored.length : 0;
+
+  const dates = scored.map((r) => r.publishedAt).filter(Boolean).sort();
+  let postsPerWeek = 0;
+  if (dates.length >= 2) {
+    const days = (new Date(dates[dates.length - 1]!).getTime() - new Date(dates[0]!).getTime()) / 86400000;
+    postsPerWeek = days > 0 ? Number(((dates.length / days) * 7).toFixed(1)) : dates.length;
+  }
+  const plannedPerWeek = Math.max(postsPerWeek, 4);
+
+  // Hypothèse transparente : ~1,2% des vues d'une vidéo se transforment en abonné.
+  const newFollowersPerVideo = Math.round(avgViews * 0.012);
+  const videosNeeded = newFollowersPerVideo > 0 ? Math.ceil(missing / newFollowersPerVideo) : 0;
+  const weeksNeeded = videosNeeded > 0 ? Math.ceil(videosNeeded / plannedPerWeek) : 0;
+  const viewsPerMonth = Math.round(avgViews * plannedPerWeek * 4.3);
+
+  const requirements = [
+    {
+      label: "10 000 abonnés",
+      done: followers >= 10000,
+      detail:
+        followers >= 10000
+          ? `${followers.toLocaleString("fr-FR")} abonnés : critère validé.`
+          : `${followers.toLocaleString("fr-FR")} abonnés, il t'en manque ${missing.toLocaleString("fr-FR")}.`,
+    },
+    {
+      label: "100 000 vues sur 30 jours",
+      done: viewsPerMonth >= 100000,
+      detail:
+        avgViews > 0
+          ? `À ton rythme actuel : ~${viewsPerMonth.toLocaleString("fr-FR")} vues/30 jours.`
+          : "Pas encore assez de données de vues sur tes vidéos récentes.",
+    },
+    {
+      label: "Vidéos de plus d'1 minute",
+      done: false,
+      detail: "Le programme Creator Rewards ne paie que les vidéos qualifiées de plus d'1 minute.",
+    },
+    {
+      label: "Compte conforme et 18+",
+      done: true,
+      detail: "Pas de contenu réutilisé ni de violation des règles, sinon les vidéos sont exclues.",
+    },
+  ];
+
+  const steps: string[] = [];
+  if (followers >= 10000) {
+    steps.push("Tu as le palier abonnés : active la monétisation dans TikTok Studio > Creator Rewards et bascule sur des vidéos de 1 à 3 minutes.");
+  } else if (newFollowersPerVideo > 0) {
+    steps.push(
+      `Avec ~${Math.round(avgViews).toLocaleString("fr-FR")} vues/vidéo, tu gagnes environ ${newFollowersPerVideo} abonnés par vidéo : il te faut ~${videosNeeded} vidéos, soit ~${weeksNeeded} semaines à ${plannedPerWeek} publications/semaine.`,
+    );
+  } else {
+    steps.push("Pas encore assez de vues mesurables : publie 4 à 5 vidéos cette semaine puis relance l'analyse pour obtenir une estimation chiffrée.");
+  }
+  if (postsPerWeek > 0 && postsPerWeek < 4)
+    steps.push(`Tu publies ~${postsPerWeek} fois/semaine : passe à 5 publications, c'est le levier n°1 avant 10k.`);
+  steps.push("Fais une série numérotée (Ep. 1, 2, 3…) sur un seul sujet : c'est ce qui transforme un spectateur en abonné.");
+  steps.push("Ajoute un appel à l'abonnement lié à la suite (\"la partie 2 demain\") plutôt qu'un \"abonne-toi\" générique.");
+  steps.push("Passe tes meilleures vidéos en format long (60 s+) : c'est obligatoire pour être payé, autant prendre l'habitude maintenant.");
+  if (avgViews > 0 && viewsPerMonth < 100000)
+    steps.push(
+      `Tu es à ~${viewsPerMonth.toLocaleString("fr-FR")} vues/30 jours : il faut ${Math.max(0, 100000 - viewsPerMonth).toLocaleString("fr-FR")} vues de plus, soit ~${Math.ceil(Math.max(0, 100000 - viewsPerMonth) / Math.max(avgViews, 1))} vidéos supplémentaires au même niveau.`,
+    );
+  steps.push("En attendant 10k : les LIVE sont accessibles dès 1 000 abonnés et rapportent des cadeaux, et l'affiliation TikTok Shop paie sans palier d'abonnés.");
+
+  return {
+    followers,
+    missing,
+    reached: followers >= 10000,
+    avgViews: Math.round(avgViews),
+    viewsPerMonth,
+    newFollowersPerVideo,
+    videosNeeded,
+    weeksNeeded,
+    postsPerWeek: plannedPerWeek,
+    requirements,
+    steps,
+  };
+}
+
 type RecentItem = { createTime: number; views: number; hashtags: string[]; enriched: boolean };
 
 const SLOTS: [string, number, number][] = [
@@ -301,6 +404,7 @@ export function buildReport(scraped: Scraped): Report {
     const tips = profileTips(scraped.author, recent, niche.name);
     const timing = timingBlock(recent);
     const hashtagStats = hashtagBlock(recent);
+    const monetization = monetizationBlock(scraped.author, recent);
 
     return {
       kind: "profile",
@@ -313,6 +417,7 @@ export function buildReport(scraped: Scraped): Report {
       recent,
       timing,
       hashtagStats,
+      monetization,
       tips,
     };
   }
