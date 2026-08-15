@@ -28,6 +28,27 @@ export type ScrapedAuthor = {
   videoCount: number;
 };
 
-export type ScrapedProfile = { kind: "profile"; url: string; author: ScrapedAuthor };
+export type ScrapedProfile = {
+  kind: "profile";
+  url: string;
+  author: ScrapedAuthor;
+  videos: ProfileVideo[];
+};
 
 export type Scraped = ScrapedVideo | ScrapedProfile;
+
+export type ProfileVideo = {
+  id: string;
+  url: string;
+  desc: string;
+  cover: string;
+  views: number;
+  likes: number;
+  comments: number;
+  shares: number;
+  saves: number;
+  duration: number;
+  createTime: number;
+  hashtags: string[];
+  enriched: boolean;
+};
