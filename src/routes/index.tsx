@@ -59,6 +59,15 @@ function fmt(n: number) {
   return String(Math.round(n));
 }
 
+// Format identique à TikTok : troncature à 1 décimale (36 745 -> 36.7K)
+function fmtTikTok(n: number) {
+  const trunc = (v: number) => (Math.floor(v * 10) / 10).toFixed(1).replace(/\.0$/, "");
+  if (n >= 1_000_000_000) return `${trunc(n / 1_000_000_000)}B`;
+  if (n >= 1_000_000) return `${trunc(n / 1_000_000)}M`;
+  if (n >= 10_000) return `${trunc(n / 1_000)}K`;
+  return n.toLocaleString("fr-FR");
+}
+
 function StatPill({ icon, value }: { icon: React.ReactNode; value: string }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-secondary/70 px-1.5 py-0.5 text-[10px] font-semibold text-foreground/90">
@@ -481,20 +490,20 @@ function Index() {
                 <p className="mt-1 max-w-xl text-sm text-muted-foreground">{report.author.signature}</p>
               )}
               <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
-                <span title={report.author.following.toLocaleString("fr-FR")}>
-                  <strong className="font-bold text-foreground">{fmt(report.author.following)}</strong>{" "}
+                <span>
+                  <strong className="font-bold text-foreground">{report.author.following.toLocaleString("fr-FR")}</strong>{" "}
                   <span className="text-muted-foreground">Suivis</span>
                 </span>
-                <span title={report.author.followers.toLocaleString("fr-FR")}>
-                  <strong className="font-bold text-foreground">{fmt(report.author.followers)}</strong>{" "}
+                <span>
+                  <strong className="font-bold text-foreground">{report.author.followers.toLocaleString("fr-FR")}</strong>{" "}
                   <span className="text-muted-foreground">Abonnés</span>
                 </span>
-                <span title={report.author.hearts.toLocaleString("fr-FR")}>
-                  <strong className="font-bold text-foreground">{fmt(report.author.hearts)}</strong>{" "}
+                <span title={`${report.author.hearts.toLocaleString("fr-FR")} j'aime au total`}>
+                  <strong className="font-bold text-foreground">{fmtTikTok(report.author.hearts)}</strong>{" "}
                   <span className="text-muted-foreground">J'aime</span>
                 </span>
-                <span title={report.author.videoCount.toLocaleString("fr-FR")}>
-                  <strong className="font-bold text-foreground">{fmt(report.author.videoCount)}</strong>{" "}
+                <span>
+                  <strong className="font-bold text-foreground">{report.author.videoCount.toLocaleString("fr-FR")}</strong>{" "}
                   <span className="text-muted-foreground">Vidéos</span>
                 </span>
               </div>
