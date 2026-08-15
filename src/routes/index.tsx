@@ -292,6 +292,17 @@ function Index() {
           </Button>
         </form>
 
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
+          {["Score de percée", "Santé du compte", "Niche & hashtags", "Objectif 10k"].map((f) => (
+            <span
+              key={f}
+              className="rounded-full border border-border/70 bg-card/40 px-3 py-1 backdrop-blur"
+            >
+              {f}
+            </span>
+          ))}
+        </div>
+
         {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
 
         {history.length > 0 && (
@@ -315,7 +326,8 @@ function Index() {
       </header>
 
       {report && (
-        <div className="mt-12 space-y-6 text-left">
+        <div className="rise-in mt-12 space-y-6 text-left">
+
           <section className="surface-card flex flex-wrap items-center gap-3 p-4 text-sm">
             <span className="flex items-center gap-2 text-muted-foreground">
               {refreshing ? <Loader2 className="size-4 animate-spin text-primary" /> : null}
@@ -382,7 +394,7 @@ function Index() {
           </section>
 
           {v && (
-            <section className="surface-card p-5">
+            <section className="surface-card surface-card-hover p-5 sm:p-6">
               <div className="flex flex-col gap-5 sm:flex-row">
                 {v.cover && (
                   <img
@@ -461,7 +473,7 @@ function Index() {
           )}
 
           {report.recent && report.recent.length > 0 && (
-            <section className="surface-card p-5">
+            <section className="surface-card surface-card-hover p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-semibold">
                 <VideoIcon className="size-4 text-primary" /> Dernières vidéos
               </h2>
@@ -516,7 +528,7 @@ function Index() {
           )}
 
           {report.monetization && (
-            <section className="surface-card p-5">
+            <section className="surface-card surface-card-hover p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-semibold">
                 <Trophy className="size-4 text-primary" /> Objectif 10 000 abonnés (monétisation)
               </h2>
@@ -588,7 +600,7 @@ function Index() {
           )}
 
           {rawRows.length > 0 && (
-            <section className="surface-card p-5">
+            <section className="surface-card surface-card-hover p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-semibold">
                 <Database className="size-4 text-primary" /> Valeurs brutes récupérées
               </h2>
@@ -639,7 +651,7 @@ function Index() {
 
 
           {report.tips && report.tips.length > 0 && (
-            <section className="surface-card p-5">
+            <section className="surface-card surface-card-hover p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-semibold">
                 <Flame className="size-4 text-primary" /> Conseils pour progresser
               </h2>
@@ -655,7 +667,7 @@ function Index() {
           )}
 
           {report.timing && (
-            <section className="surface-card p-5">
+            <section className="surface-card surface-card-hover p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-semibold">
                 <Clock className="size-4 text-primary" /> Meilleurs moments pour publier
               </h2>
@@ -706,7 +718,7 @@ function Index() {
           )}
 
           {report.hashtagStats && report.hashtagStats.length > 0 && (
-            <section className="surface-card p-5">
+            <section className="surface-card surface-card-hover p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-semibold">
                 <Hash className="size-4 text-primary" /> Performance réelle de tes hashtags
               </h2>
@@ -731,7 +743,7 @@ function Index() {
           )}
 
           <div className="grid gap-6 md:grid-cols-2">
-            <section className="surface-card p-5">
+            <section className="surface-card surface-card-hover p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-semibold">
                 <Target className="size-4 text-primary" /> État du compte
               </h2>
@@ -752,7 +764,7 @@ function Index() {
               </ul>
             </section>
 
-            <section className="surface-card p-5">
+            <section className="surface-card surface-card-hover p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-semibold">
                 <MessageCircle className="size-4 text-primary" /> Niche
               </h2>
@@ -779,7 +791,7 @@ function Index() {
             </section>
           </div>
 
-          <section className="surface-card p-5">
+          <section className="surface-card surface-card-hover p-5 sm:p-6">
             <h2 className="flex items-center gap-2 font-semibold">
               <Hash className="size-4 text-primary" /> Hashtags
             </h2>
