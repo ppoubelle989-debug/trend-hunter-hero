@@ -16,7 +16,7 @@ import {
   Search,
   Send,
   Target,
-  Users,
+  
   Video as VideoIcon,
   Bookmark,
   Calendar,
