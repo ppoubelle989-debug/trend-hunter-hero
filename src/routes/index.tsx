@@ -16,7 +16,7 @@ import {
   Search,
   Send,
   Target,
-  Users,
+  
   Video as VideoIcon,
   Bookmark,
   Calendar,
@@ -481,11 +481,25 @@ function Index() {
                 <p className="mt-1 max-w-xl text-sm text-muted-foreground">{report.author.signature}</p>
               )}
             </div>
-            <div className="grid grid-cols-3 gap-4 text-center">
-              <Stat icon={<Users className="size-4" />} value={fmt(report.author.followers)} label="abonnés" />
-              <Stat icon={<Heart className="size-4" />} value={fmt(report.author.hearts)} label="likes" />
-              <Stat icon={<VideoIcon className="size-4" />} value={fmt(report.author.videoCount)} label="vidéos" />
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+              <span>
+                <b className="text-base font-semibold">{fmt(report.author.following)}</b>{" "}
+                <span className="text-muted-foreground">Suivis</span>
+              </span>
+              <span>
+                <b className="text-base font-semibold">{fmt(report.author.followers)}</b>{" "}
+                <span className="text-muted-foreground">Abonnés</span>
+              </span>
+              <span>
+                <b className="text-base font-semibold">{fmt(report.author.hearts)}</b>{" "}
+                <span className="text-muted-foreground">J'aime</span>
+              </span>
+              <span>
+                <b className="text-base font-semibold">{fmt(report.author.videoCount)}</b>{" "}
+                <span className="text-muted-foreground">Vidéos</span>
+              </span>
             </div>
+
           </section>
 
           {v && (
@@ -962,15 +976,6 @@ function Index() {
   );
 }
 
-function Stat({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
-  return (
-    <div>
-      <div className="flex items-center justify-center gap-1 text-primary">{icon}</div>
-      <p className="mt-1 font-bold">{value}</p>
-      <p className="text-[11px] text-muted-foreground">{label}</p>
-    </div>
-  );
-}
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
