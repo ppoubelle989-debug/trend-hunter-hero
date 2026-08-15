@@ -112,7 +112,9 @@ export async function scrapeTikTok(input: string): Promise<Scraped> {
 
   const userDetail = scope["webapp.user-detail"]?.userInfo;
   if (userDetail?.user) {
-    return { kind: "profile", url, author: toAuthor(userDetail.user, userDetail.stats) };
+    const author = toAuthor(userDetail.user, userDetail.statsV2 ?? userDetail.stats);
+    const videos = await fetchProfileVideos(author.uniqueId);
+    return { kind: "profile", url, author, videos };
   }
 
   throw new Error("Compte ou vidéo introuvable — vérifie que le contenu est public.");
