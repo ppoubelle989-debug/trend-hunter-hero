@@ -17,12 +17,11 @@ import {
   Send,
   Target,
   TrendingUp,
-  
   Video as VideoIcon,
   Bookmark,
   Calendar,
   Play,
-
+  Sparkles,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
