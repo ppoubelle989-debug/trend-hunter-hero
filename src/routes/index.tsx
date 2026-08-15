@@ -508,12 +508,12 @@ function Index() {
                     key={r.id}
                     className="group overflow-hidden rounded-xl bg-secondary/50"
                   >
-                    <div className="relative aspect-[9/16] w-full overflow-hidden">
+                    <div className="relative aspect-[9/16] w-full overflow-hidden bg-black">
                       {r.cover ? (
                         <img
                           src={r.cover}
                           alt={r.desc ? `Aperçu : ${r.desc.slice(0, 60)}` : "Aperçu de la vidéo TikTok"}
-                          className="size-full object-cover"
+                          className="size-full scale-[1.02] object-cover object-center"
                           loading="lazy"
                           referrerPolicy="no-referrer"
                         />
@@ -522,6 +522,11 @@ function Index() {
                           <VideoIcon className="size-6" />
                         </div>
                       )}
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 to-transparent" />
+                      <span className="absolute bottom-1.5 left-2 flex items-center gap-1 text-xs font-semibold text-white drop-shadow">
+                        <Play className="size-3 fill-white" />
+                        {fmt(r.views)}
+                      </span>
                       {r.enriched && (
                         <span
                           className={`absolute right-2 top-2 rounded-md bg-background/85 px-1.5 py-0.5 text-xs font-bold ${scoreTone(r.score)}`}
@@ -535,7 +540,6 @@ function Index() {
                         {r.desc || "Sans description"}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                        <span>{fmt(r.views)} vues</span>
                         {r.enriched && <span>{fmt(r.likes)} likes</span>}
                         {r.enriched && <span>{r.engagement}% eng.</span>}
                       </div>
