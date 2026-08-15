@@ -36,7 +36,7 @@ export const NICHES: { name: string; keywords: string[] }[] = [
   { name: "Fitness / Sport", keywords: ["fitness", "muscu", "musculation", "sport", "gym", "workout", "abdos", "running", "proteine", "seche", "cardio", "football", "basket", "boxe"] },
   { name: "Beaute / Mode", keywords: ["makeup", "maquillage", "beaute", "skincare", "mode", "outfit", "ootd", "coiffure", "ongles", "parfum", "cheveux", "shein", "haul"] },
   { name: "Business / Argent", keywords: ["business", "argent", "money", "entrepreneur", "ecommerce", "dropshipping", "freelance", "investir", "finance", "crypto", "bourse", "salaire", "cash", "vendre", "client", "clients"] },
-  { name: "Tech / IA", keywords: ["tech", "ia", "ai", "intelligence artificielle", "code", "coder", "developpeur", "iphone", "android", "application", "logiciel", "chatgpt", "midjourney", "prompt", "saas", "informatique", "pc gamer"] },
+  { name: "Tech / IA", keywords: ["tech", "ia", "intelligence artificielle", "code", "coder", "developpeur", "iphone", "android", "application", "logiciel", "chatgpt", "midjourney", "prompt", "saas", "informatique", "pc gamer"] },
   { name: "Cuisine / Food", keywords: ["cuisine", "recette", "food", "resto", "restaurant", "manger", "gateau", "chef", "patisserie", "burger", "dessert", "cuisiner"] },
   { name: "Voyage / Lifestyle", keywords: ["voyage", "travel", "vlog", "lifestyle", "routine", "hotel", "plage", "aventure", "dubai", "bali", "roadtrip", "expat"] },
   { name: "Gaming", keywords: ["gaming", "gameplay", "fortnite", "minecraft", "gta", "jeu", "jeux", "twitch", "setup", "valorant", "fifa", "console", "gamer"] },
