@@ -229,6 +229,7 @@ function hashtagBlock(recent: RecentItem[]) {
       map.set(tag, { total: cur.total + r.views, count: cur.count + 1 });
     }
   return [...map.entries()]
+    .filter(([, x]) => x.count >= 2)
     .map(([tag, x]) => {
       const avgViews = Math.round(x.total / x.count);
       return { tag, count: x.count, avgViews, lift: Number((avgViews / Math.max(global, 1)).toFixed(2)) };
