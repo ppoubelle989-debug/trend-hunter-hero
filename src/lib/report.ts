@@ -210,6 +210,7 @@ export function buildReport(scraped: Scraped): Report {
         desc: v.desc,
         cover: v.cover,
         publishedAt: entry.date,
+        createTime: v.createTime ?? 0,
         views: v.views,
         likes: v.likes,
         comments: v.comments,
