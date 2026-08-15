@@ -225,6 +225,8 @@ export function buildReport(scraped: Scraped): Report {
     });
 
     const tips = profileTips(scraped.author, recent, niche.name);
+    const timing = timingBlock(recent);
+    const hashtagStats = hashtagBlock(recent);
 
     return {
       kind: "profile",
@@ -234,9 +236,12 @@ export function buildReport(scraped: Scraped): Report {
       suggestedHashtags: suggestHashtags(niche.name, tags),
       account: block,
       recent,
+      timing,
+      hashtagStats,
       tips,
     };
   }
+
 
   const entry: VideoEntry = {
     id: scraped.id,
