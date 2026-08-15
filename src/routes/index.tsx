@@ -272,6 +272,7 @@ function Index() {
   const [report, setReport] = useState<Report | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
+  const [hooks, setHooks] = useState<string[]>([]);
   const [auto, setAuto] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [deltas, setDeltas] = useState<Deltas | null>(null);
