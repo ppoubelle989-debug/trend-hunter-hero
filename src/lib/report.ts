@@ -187,7 +187,7 @@ const SLOTS: [string, number, number][] = [
   ["21h-00h", 21, 24],
   ["00h-6h", 0, 6],
 ];
-const DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+
 
 function timingBlock(recent: RecentItem[]) {
   const usable = recent.filter((r) => r.createTime > 0 && r.views > 0);
@@ -205,14 +205,22 @@ function timingBlock(recent: RecentItem[]) {
       .sort((a, b) => b.avgViews - a.avgViews);
   };
 
+  const parisHour = (d: Date) =>
+    Number(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", hour12: false }).format(d));
+  const parisDay = (d: Date) =>
+    new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long" }).format(d);
+
   const slots = bucket((d) => {
-    const h = d.getHours();
+    const h = parisHour(d);
     return SLOTS.find(([, a, b]) => h >= a && h < b)?.[0] ?? "00h-6h";
   });
-  const days = bucket((d) => DAYS[d.getDay()]!);
+  const days = bucket((d) => {
+    const label = parisDay(d);
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  });
   const best =
     slots[0] && days[0]
-      ? `Tes meilleures vues arrivent le ${days[0].label.toLowerCase()} sur le créneau ${slots[0].label} (${slots[0].avgViews.toLocaleString("fr-FR")} vues en moyenne).`
+      ? `Sur ${usable.length} vidéos analysées, tes meilleures vues arrivent le ${days[0].label.toLowerCase()} sur le créneau ${slots[0].label} (${slots[0].avgViews.toLocaleString("fr-FR")} vues en moyenne).`
       : "Pas assez de publications pour dégager un créneau fiable.";
 
   return { best, slots, days };
@@ -229,6 +237,7 @@ function hashtagBlock(recent: RecentItem[]) {
       map.set(tag, { total: cur.total + r.views, count: cur.count + 1 });
     }
   return [...map.entries()]
+    .filter(([, x]) => x.count >= 2)
     .map(([tag, x]) => {
       const avgViews = Math.round(x.total / x.count);
       return { tag, count: x.count, avgViews, lift: Number((avgViews / Math.max(global, 1)).toFixed(2)) };
