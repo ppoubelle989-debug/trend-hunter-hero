@@ -23,6 +23,9 @@ import {
   Play,
   Sparkles,
   Lightbulb,
+  Bell,
+  AlertTriangle,
+  ArrowUpRight,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -32,6 +35,7 @@ import { Progress } from "@/components/ui/progress";
 import { analyzeTikTok } from "@/lib/tiktok.functions";
 import type { Report } from "@/lib/report";
 import { generateHooks } from "@/lib/hook-generator";
+import { detectAlerts, loadAlerts, clearAlerts, type Alert } from "@/lib/alerts";
 import { recordSnapshot } from "@/lib/snapshots";
 
 export const Route = createFileRoute("/")({
