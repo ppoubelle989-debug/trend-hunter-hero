@@ -124,7 +124,7 @@ export function generateHooks(report: Report, count = 5): string[] {
   if (report.kind !== "profile") return [];
 
   const niche = report.niche?.name || "default";
-  const templates = templatesByNiche[niche] || templatesByNiche.default || genericTemplates;
+  const templates = templatesByNiche[niche] || templatesByNiche["default"] || genericTemplates;
 
   // Extract topic from hashtags, top video descriptions, or niche
   const hashtags = report.recent
