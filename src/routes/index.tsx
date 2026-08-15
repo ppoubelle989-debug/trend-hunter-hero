@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BadgeCheck,
   Flame,
@@ -110,6 +110,40 @@ function scoreTone(score: number) {
   return "text-accent";
 }
 
+type Deltas = {
+  at: string;
+  followers: number;
+  hearts: number;
+  views: number;
+  likes: number;
+};
+
+function diffReports(prev: Report, next: Report): Deltas {
+  const sum = (r: Report, key: "views" | "likes") =>
+    r.kind === "video" ? (r.video?.[key] ?? 0) : (r.recent ?? []).reduce((a, x) => a + x[key], 0);
+  return {
+    at: next.fetchedAt,
+    followers: next.author.followers - prev.author.followers,
+    hearts: next.author.hearts - prev.author.hearts,
+    views: sum(next, "views") - sum(prev, "views"),
+    likes: sum(next, "likes") - sum(prev, "likes"),
+  };
+}
+
+function DeltaChip({ label, value }: { label: string; value: number }) {
+  if (value === 0) return null;
+  return (
+    <span
+      className={`rounded-full border px-2 py-0.5 text-xs ${
+        value > 0 ? "border-success/40 text-success" : "border-destructive/40 text-destructive"
+      }`}
+    >
+      {value > 0 ? "+" : ""}
+      {fmt(value)} {label}
+    </span>
+  );
+}
+
 function Index() {
   const analyze = useServerFn(analyzeTikTok);
   const [url, setUrl] = useState("");
@@ -118,7 +152,12 @@ function Index() {
   const [report, setReport] = useState<Report | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
+  const [auto, setAuto] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [deltas, setDeltas] = useState<Deltas | null>(null);
+  const lastUrl = useRef<string>("");
   const rawRows = report ? rawRowsOf(report) : [];
+
 
   useEffect(() => {
     try {
@@ -168,6 +207,7 @@ function Index() {
     if (!value.trim() || loading) return;
     setLoading(true);
     setError(null);
+    setDeltas(null);
     try {
       const res = await analyze({ data: { url: value.trim() } });
       if (res.error || !res.report) {
@@ -175,6 +215,7 @@ function Index() {
         setReport(null);
       } else {
         setReport(res.report);
+        lastUrl.current = value.trim();
         pushHistory(value.trim());
       }
     } catch {
@@ -183,6 +224,35 @@ function Index() {
       setLoading(false);
     }
   };
+
+  const refresh = async () => {
+    const target = lastUrl.current;
+    if (!target || loading || refreshing) return;
+    setRefreshing(true);
+    try {
+      const res = await analyze({ data: { url: target } });
+      if (res.report) {
+        setReport((prev) => {
+          if (prev) setDeltas(diffReports(prev, res.report!));
+          return res.report;
+        });
+      }
+    } catch {
+      /* silencieux : on garde les dernières données */
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!auto || !report) return;
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, 60000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, report]);
+
 
   const v = report?.video;
 
@@ -246,6 +316,45 @@ function Index() {
 
       {report && (
         <div className="mt-12 space-y-6 text-left">
+          <section className="surface-card flex flex-wrap items-center gap-3 p-4 text-sm">
+            <span className="flex items-center gap-2 text-muted-foreground">
+              {refreshing ? <Loader2 className="size-4 animate-spin text-primary" /> : null}
+              Dernière mise à jour : {fmtDateTime(report.fetchedAt)}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {deltas ? (
+                <>
+                  <DeltaChip label="abonnés" value={deltas.followers} />
+                  <DeltaChip label="vues" value={deltas.views} />
+                  <DeltaChip label="likes" value={deltas.likes} />
+                  {deltas.followers === 0 && deltas.views === 0 && deltas.likes === 0 && (
+                    <span className="text-xs text-muted-foreground">Aucun changement</span>
+                  )}
+                </>
+              ) : null}
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setAuto((a) => !a)}
+                className={auto ? "border-primary/50 text-primary" : ""}
+              >
+                {auto ? "Auto : 60 s" : "Auto : off"}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={refreshing || loading}
+                onClick={() => void refresh()}
+              >
+                Actualiser
+              </Button>
+            </div>
+          </section>
+
           <section className="surface-card flex flex-wrap items-center gap-4 p-5">
             {report.author.avatar && (
               <img
