@@ -479,7 +479,7 @@ export function detectAlerts(report: Report): Alert[] {
           ],
           evidence: ev,
           triggerTags: [tag.tag],
-          metrics: baseMetrics(prev, mark),
+          metrics: [...tagMetrics(tag, before), ...baseMetrics(prev, mark)],
           since: prev.at,
           at: stamp,
         });
