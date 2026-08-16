@@ -28,6 +28,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
+import { AlertDetailDialog } from "@/components/alert-detail";
 import { AlertEvidenceList } from "@/components/alert-evidence";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
