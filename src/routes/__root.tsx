@@ -77,14 +77,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "ViralScan — Analyse de comptes et vidéos TikTok" },
+      {
+        name: "description",
+        content:
+          "ViralScan analyse un compte ou une vidéo TikTok à partir d'un simple lien : score de viralité, niche, hashtags et conseils de croissance.",
+      },
+      { name: "author", content: "ViralScan" },
+      { property: "og:site_name", content: "ViralScan" },
+      { property: "og:title", content: "ViralScan — Analyse de comptes et vidéos TikTok" },
+      {
+        property: "og:description",
+        content:
+          "Colle un lien TikTok et obtiens le score de percée, la niche détectée, les hashtags gagnants et des conseils concrets.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -99,7 +107,31 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              name: "ViralScan",
+              url: "https://trend-hunter-hero.lovable.app",
+              description: "Analyseur de comptes et de vidéos TikTok.",
+            },
+            {
+              "@type": "WebSite",
+              name: "ViralScan",
+              url: "https://trend-hunter-hero.lovable.app",
+              description:
+                "Analyse de comptes et de vidéos TikTok : score de viralité, niche, hashtags et conseils de croissance.",
+            },
+          ],
+        }),
+      },
+    ],
   }),
+
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
