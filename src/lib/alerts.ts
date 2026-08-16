@@ -325,6 +325,8 @@ export function detectAlerts(report: Report): Alert[] {
       ],
       evidence: ev,
       triggerTags: tagsOf(ev),
+      metrics: baseMetrics(prev, mark),
+      since: prev.at,
       at: stamp,
     });
   }
@@ -344,6 +346,8 @@ export function detectAlerts(report: Report): Alert[] {
       ],
       evidence: ev,
       triggerTags: tagsOf(ev),
+      metrics: baseMetrics(prev, mark),
+      since: prev.at,
       at: stamp,
     });
   }
@@ -366,6 +370,8 @@ export function detectAlerts(report: Report): Alert[] {
       ],
       evidence: ev,
       triggerTags: tagsOf(ev),
+      metrics: baseMetrics(prev, mark),
+      since: prev.at,
       at: stamp,
     });
   }
@@ -392,6 +398,8 @@ export function detectAlerts(report: Report): Alert[] {
         ],
         evidence: ev,
         triggerTags: tagsOf(ev),
+        metrics: baseMetrics(prev, mark),
+        since: prev.at,
         at: stamp,
       });
     } else if (change >= 25) {
@@ -417,6 +425,8 @@ export function detectAlerts(report: Report): Alert[] {
         ],
         evidence: ev,
         triggerTags: tagsOf(ev),
+        metrics: baseMetrics(prev, mark),
+        since: prev.at,
         at: stamp,
       });
     }
@@ -445,6 +455,8 @@ export function detectAlerts(report: Report): Alert[] {
         ],
         evidence: ev,
         triggerTags: [tag.tag],
+        metrics: [...tagMetrics(tag, before), ...baseMetrics(prev, mark)],
+        since: prev.at,
         at: stamp,
       });
     } else if (before && before.avgViews > 0) {
@@ -467,6 +479,8 @@ export function detectAlerts(report: Report): Alert[] {
           ],
           evidence: ev,
           triggerTags: [tag.tag],
+          metrics: baseMetrics(prev, mark),
+          since: prev.at,
           at: stamp,
         });
       }
@@ -492,6 +506,8 @@ export function detectAlerts(report: Report): Alert[] {
       ],
       evidence: ev,
       triggerTags: tagsOf(ev),
+      metrics: baseMetrics(prev, mark),
+      since: prev.at,
       at: stamp,
     });
   }
