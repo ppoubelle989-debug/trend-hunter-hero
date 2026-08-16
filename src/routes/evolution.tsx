@@ -37,8 +37,11 @@ export const Route = createFileRoute("/evolution")({
         content: "Historique jour par jour des abonnés, J'aime et vidéos de ton compte TikTok.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://trend-hunter-hero.lovable.app/evolution" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://trend-hunter-hero.lovable.app/evolution" }],
+
   }),
   component: Evolution,
 });
