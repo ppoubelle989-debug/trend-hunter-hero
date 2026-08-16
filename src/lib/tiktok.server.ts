@@ -63,7 +63,11 @@ export function normalizeTikTokUrl(input: string): { url: string; kind: "video" 
   } catch {
     throw new Error("Ce lien n'est pas valide.");
   }
-  if (!/tiktok\.com$/i.test(u.hostname.replace(/^www\./i, ""))) {
+  if (u.protocol !== "https:" && u.protocol !== "http:") {
+    throw new Error("Ce lien n'est pas valide.");
+  }
+  const host = u.hostname.replace(/^www\./i, "").toLowerCase();
+  if (host !== "tiktok.com" && !host.endsWith(".tiktok.com")) {
     throw new Error("Ce n'est pas un lien TikTok.");
   }
   u.search = "";
