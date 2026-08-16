@@ -52,8 +52,21 @@ export type Alert = {
   evidence?: AlertEvidence[];
   /** Hashtags portés par ces posts. */
   triggerTags?: string[];
+  /** Métriques comparées avant / après pour cette alerte. */
+  metrics?: AlertMetric[];
+  /** Date du relevé de référence (avant). */
+  since?: string;
   at: string;
 };
+
+/** Une métrique comparée entre le relevé précédent et le relevé actuel. */
+export type AlertMetric = {
+  label: string;
+  before: number;
+  after: number;
+  unit?: "number" | "percent";
+};
+
 
 type MarkVideo = {
   id: string;
