@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://trend-hunter-hero.lovable.app/sitemap.xml
