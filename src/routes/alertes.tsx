@@ -163,6 +163,9 @@ function AlertsHistory() {
                   </ul>
 
                   <AlertEvidenceList evidence={a.evidence} tags={a.triggerTags} />
+
+                  <AlertDetailDialog alert={a} />
+
                 </li>
               );
             })}
