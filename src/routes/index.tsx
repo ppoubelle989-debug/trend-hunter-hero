@@ -56,8 +56,11 @@ export const Route = createFileRoute("/")({
           "Un lien suffit : score de percée, analyse du compte, niche et hashtags recommandés.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://trend-hunter-hero.lovable.app/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://trend-hunter-hero.lovable.app/" }],
+
   }),
   component: Index,
 });

@@ -25,8 +25,11 @@ export const Route = createFileRoute("/alertes")({
           "Journal complet des pics d'abonnés, chutes d'engagement et hashtags qui décollent, avec les causes probables.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://trend-hunter-hero.lovable.app/alertes" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://trend-hunter-hero.lovable.app/alertes" }],
+
   }),
   component: AlertsHistory,
 });
