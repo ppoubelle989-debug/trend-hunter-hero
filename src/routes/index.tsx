@@ -1290,6 +1290,7 @@ function AlertsPanel({
                       ))}
                     </ul>
                     <AlertEvidenceList evidence={a.evidence} tags={a.triggerTags} />
+                    <AlertDetailDialog alert={a} />
                     <p className="mt-2 text-[11px] text-muted-foreground/70">
                       {new Date(a.at).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}
                     </p>
