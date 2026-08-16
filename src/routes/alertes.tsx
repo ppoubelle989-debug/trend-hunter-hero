@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ArrowLeft, ArrowUpRight, Bell, Hash, Trash2 } from "lucide-react";
 
+import { AlertDetailDialog } from "@/components/alert-detail";
 import { AlertEvidenceList } from "@/components/alert-evidence";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -163,6 +164,9 @@ function AlertsHistory() {
                   </ul>
 
                   <AlertEvidenceList evidence={a.evidence} tags={a.triggerTags} />
+
+                  <AlertDetailDialog alert={a} />
+
                 </li>
               );
             })}

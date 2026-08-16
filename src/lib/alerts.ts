@@ -52,8 +52,21 @@ export type Alert = {
   evidence?: AlertEvidence[];
   /** Hashtags portés par ces posts. */
   triggerTags?: string[];
+  /** Métriques comparées avant / après pour cette alerte. */
+  metrics?: AlertMetric[];
+  /** Date du relevé de référence (avant). */
+  since?: string;
   at: string;
 };
+
+/** Une métrique comparée entre le relevé précédent et le relevé actuel. */
+export type AlertMetric = {
+  label: string;
+  before: number;
+  after: number;
+  unit?: "number" | "percent";
+};
+
 
 type MarkVideo = {
   id: string;
@@ -241,6 +254,33 @@ function evidenceCause(evidence: AlertEvidence[]): string[] {
   return out;
 }
 
+/** Métriques du compte comparées entre les deux relevés. */
+function baseMetrics(prev: Mark, mark: Mark): AlertMetric[] {
+  return [
+    { label: "Abonnés", before: prev.followers, after: mark.followers },
+    { label: "J'aime cumulés", before: prev.hearts, after: mark.hearts },
+    { label: "Vidéos publiées", before: prev.videoCount, after: mark.videoCount },
+    { label: "Vues moyennes", before: prev.avgViews, after: mark.avgViews },
+    {
+      label: "Engagement moyen",
+      before: prev.avgEngagement,
+      after: mark.avgEngagement,
+      unit: "percent",
+    },
+  ];
+}
+
+/** Métriques spécifiques à un hashtag. */
+function tagMetrics(
+  tag: { tag: string; avgViews: number; count: number },
+  before?: { avgViews: number; count: number },
+): AlertMetric[] {
+  return [
+    { label: `Vues moy. ${tag.tag}`, before: before?.avgViews ?? 0, after: tag.avgViews },
+    { label: `Vidéos avec ${tag.tag}`, before: before?.count ?? 0, after: tag.count },
+  ];
+}
+
 /** Vidéos qui utilisent un hashtag donné, triées par vues. */
 function videosWithTag(mark: Mark, tag: string, limit = 3): AlertEvidence[] {
   const lower = tag.toLowerCase();
@@ -325,6 +365,8 @@ export function detectAlerts(report: Report): Alert[] {
       ],
       evidence: ev,
       triggerTags: tagsOf(ev),
+      metrics: baseMetrics(prev, mark),
+      since: prev.at,
       at: stamp,
     });
   }
@@ -344,6 +386,8 @@ export function detectAlerts(report: Report): Alert[] {
       ],
       evidence: ev,
       triggerTags: tagsOf(ev),
+      metrics: baseMetrics(prev, mark),
+      since: prev.at,
       at: stamp,
     });
   }
@@ -366,6 +410,8 @@ export function detectAlerts(report: Report): Alert[] {
       ],
       evidence: ev,
       triggerTags: tagsOf(ev),
+      metrics: baseMetrics(prev, mark),
+      since: prev.at,
       at: stamp,
     });
   }
@@ -392,6 +438,8 @@ export function detectAlerts(report: Report): Alert[] {
         ],
         evidence: ev,
         triggerTags: tagsOf(ev),
+        metrics: baseMetrics(prev, mark),
+        since: prev.at,
         at: stamp,
       });
     } else if (change >= 25) {
@@ -417,6 +465,8 @@ export function detectAlerts(report: Report): Alert[] {
         ],
         evidence: ev,
         triggerTags: tagsOf(ev),
+        metrics: baseMetrics(prev, mark),
+        since: prev.at,
         at: stamp,
       });
     }
@@ -445,6 +495,8 @@ export function detectAlerts(report: Report): Alert[] {
         ],
         evidence: ev,
         triggerTags: [tag.tag],
+        metrics: [...tagMetrics(tag, before), ...baseMetrics(prev, mark)],
+        since: prev.at,
         at: stamp,
       });
     } else if (before && before.avgViews > 0) {
@@ -467,6 +519,8 @@ export function detectAlerts(report: Report): Alert[] {
           ],
           evidence: ev,
           triggerTags: [tag.tag],
+          metrics: [...tagMetrics(tag, before), ...baseMetrics(prev, mark)],
+          since: prev.at,
           at: stamp,
         });
       }
@@ -492,6 +546,8 @@ export function detectAlerts(report: Report): Alert[] {
       ],
       evidence: ev,
       triggerTags: tagsOf(ev),
+      metrics: baseMetrics(prev, mark),
+      since: prev.at,
       at: stamp,
     });
   }
