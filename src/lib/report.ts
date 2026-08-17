@@ -77,6 +77,7 @@ export type Report = {
       }
     | undefined;
   tips?: string[];
+  shadowban?: ShadowbanBlock | undefined;
   topVideos?:
     | {
         byViews: TopVideoItem[];
