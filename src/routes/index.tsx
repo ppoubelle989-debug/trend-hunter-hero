@@ -26,6 +26,7 @@ import {
   Bell,
   AlertTriangle,
   ArrowUpRight,
+  ShieldAlert,
 } from "lucide-react";
 
 import { AlertDetailDialog } from "@/components/alert-detail";
@@ -829,6 +830,110 @@ function Index() {
               </div>
             </section>
           )}
+
+          {report.shadowban && (
+            <section className="surface-card surface-card-hover p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="flex items-center gap-2 font-semibold">
+                  <ShieldAlert
+                    className={`size-4 ${
+                      report.shadowban.level === "risk"
+                        ? "text-destructive"
+                        : report.shadowban.level === "watch"
+                          ? "text-amber-400"
+                          : "text-primary"
+                    }`}
+                  />
+                  Shadowban & portée
+                </h2>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                    report.shadowban.level === "risk"
+                      ? "bg-destructive/15 text-destructive"
+                      : report.shadowban.level === "watch"
+                        ? "bg-amber-400/15 text-amber-400"
+                        : "bg-primary/15 text-primary"
+                  }`}
+                >
+                  {report.shadowban.verdict} · {report.shadowban.risk}%
+                </span>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">{report.shadowban.summary}</p>
+              <Progress value={report.shadowban.risk} className="mt-3 h-2" />
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {[
+                  { label: "Vues médianes", value: report.shadowban.medianViews },
+                  { label: "Moy. vidéos récentes", value: report.shadowban.recentAvgViews },
+                  { label: "Moy. avant", value: report.shadowban.baselineAvgViews },
+                ].map((s) => (
+                  <div key={s.label} className="rounded-xl border border-border/60 bg-secondary/40 p-3">
+                    <div className="text-xs text-muted-foreground">{s.label}</div>
+                    <div className="text-lg font-semibold">{s.value.toLocaleString("fr-FR")}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 space-y-2">
+                {report.shadowban.signals.map((sig) => (
+                  <div
+                    key={sig.label}
+                    className="flex gap-3 rounded-xl border border-border/60 bg-secondary/30 p-3 text-sm"
+                  >
+                    <span className={sig.hit ? "text-destructive" : "text-primary"}>
+                      {sig.hit ? "✕" : "✓"}
+                    </span>
+                    <div>
+                      <div className="font-medium">{sig.label}</div>
+                      <p className="text-xs text-muted-foreground">{sig.detail}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <h3 className="mt-6 text-sm font-semibold">Vidéo par vidéo</h3>
+              <div className="mt-3 space-y-2">
+                {report.shadowban.videos.map((v) => (
+                  <div
+                    key={v.id}
+                    className={`flex items-center gap-3 rounded-xl border p-2 text-sm ${
+                      v.flagged ? "border-destructive/40 bg-destructive/5" : "border-border/60 bg-secondary/30"
+                    }`}
+                  >
+                    {v.cover && (
+                      <img
+                        src={v.cover}
+                        alt=""
+                        loading="lazy"
+                        className="h-14 w-10 rounded-md object-cover"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-medium">{v.desc || "Sans description"}</div>
+                      <p className="text-xs text-muted-foreground">{v.note}</p>
+                    </div>
+                    <span className="shrink-0 text-xs text-muted-foreground">{v.reach}%</span>
+                  </div>
+                ))}
+              </div>
+
+              <h3 className="mt-6 text-sm font-semibold">Quoi faire</h3>
+              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                {report.shadowban.actions.map((a) => (
+                  <li key={a} className="flex gap-2">
+                    <span className="text-primary">→</span>
+                    <span>{a}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Estimation basée sur les données publiques : TikTok ne communique aucun statut officiel
+                de shadowban.
+              </p>
+            </section>
+          )}
+
+
 
           {report.topVideos && (
             <section className="surface-card surface-card-hover p-5 sm:p-6">

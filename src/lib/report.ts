@@ -6,6 +6,7 @@ import {
   type VideoEntry,
 } from "./analysis";
 import type { ProfileVideo, Scraped, ScrapedAuthor } from "./tiktok.types";
+import { detectShadowban, type ShadowbanBlock } from "./shadowban";
 
 export type TopVideoItem = {
   id: string;
@@ -76,6 +77,7 @@ export type Report = {
       }
     | undefined;
   tips?: string[];
+  shadowban?: ShadowbanBlock | undefined;
   topVideos?:
     | {
         byViews: TopVideoItem[];
@@ -564,6 +566,8 @@ export function buildReport(scraped: Scraped): Report {
     const hashtagStats = hashtagBlock(recent);
     const topVideos = topVideosBlock(recent);
     const monetization = monetizationBlock(scraped.author, recent);
+    const shadowban = detectShadowban(scraped.author, recent);
+
 
     return {
       kind: "profile",
@@ -577,6 +581,7 @@ export function buildReport(scraped: Scraped): Report {
       timing,
       hashtagStats,
       topVideos,
+      shadowban,
       monetization,
       tips,
     };
