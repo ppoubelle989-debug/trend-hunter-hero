@@ -896,10 +896,11 @@ function Index() {
                 {report.shadowban.videos.map((v) => (
                   <div
                     key={v.id}
-                    className={`flex items-center gap-3 rounded-xl border p-2 text-sm ${
+                    className={`rounded-xl border p-2 text-sm ${
                       v.flagged ? "border-destructive/40 bg-destructive/5" : "border-border/60 bg-secondary/30"
                     }`}
                   >
+                    <div className="flex items-center gap-3">
                     {v.cover && (
                       <img
                         src={v.cover}
@@ -913,6 +914,22 @@ function Index() {
                       <p className="text-xs text-muted-foreground">{v.note}</p>
                     </div>
                     <span className="shrink-0 text-xs text-muted-foreground">{v.reach}%</span>
+                    </div>
+                    {v.fixes?.length > 0 && (
+                      <div className="mt-2 rounded-lg border border-border/50 bg-background/40 p-2">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          À améliorer
+                        </p>
+                        <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
+                          {v.fixes.map((f) => (
+                            <li key={f} className="flex gap-2">
+                              <span className="text-primary">→</span>
+                              <span>{f}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
