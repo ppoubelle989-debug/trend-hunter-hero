@@ -6,6 +6,7 @@ import {
   type VideoEntry,
 } from "./analysis";
 import type { ProfileVideo, Scraped, ScrapedAuthor } from "./tiktok.types";
+import { detectShadowban, type ShadowbanBlock } from "./shadowban";
 
 export type TopVideoItem = {
   id: string;
