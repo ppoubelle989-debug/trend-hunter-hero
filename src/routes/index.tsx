@@ -26,6 +26,7 @@ import {
   Bell,
   AlertTriangle,
   ArrowUpRight,
+  ShieldAlert,
 } from "lucide-react";
 
 import { AlertDetailDialog } from "@/components/alert-detail";
