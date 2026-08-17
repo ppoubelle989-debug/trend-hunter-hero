@@ -581,6 +581,7 @@ export function buildReport(scraped: Scraped): Report {
       timing,
       hashtagStats,
       topVideos,
+      shadowban,
       monetization,
       tips,
     };
