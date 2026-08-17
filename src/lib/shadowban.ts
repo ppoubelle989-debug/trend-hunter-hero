@@ -10,6 +10,7 @@ export type ShadowbanVideo = {
   publishedAt: string;
   flagged: boolean;
   note: string;
+  fixes: string[];
 };
 
 export type ShadowbanSignal = {
@@ -57,6 +58,10 @@ type Vid = {
   engagement: number;
   publishedAt: string;
   createTime: number;
+  shares?: number;
+  saves?: number;
+  duration?: number;
+  hashtags?: string[];
 };
 
 /**
@@ -65,6 +70,60 @@ type Vid = {
  * mais vues faibles, commentaires quasi nuls, vidéos isolées sous la médiane.
  * Ce n'est pas un statut officiel TikTok : c'est une probabilité basée sur les signaux visibles.
  */
+const GENERIC_TAGS = ["#fyp", "#pourtoi", "#foryou", "#viral", "#tiktok", "#trend"];
+
+/** Conseils concrets d'amélioration pour une vidéo donnée. */
+function videoFixes(
+  v: Vid,
+  ctx: { med: number; reach: number; engagementAvg: number },
+): string[] {
+  const out: string[] = [];
+  const views = Math.max(1, v.views);
+  const likeRate = (v.likes / views) * 100;
+  const commentRate = (v.comments / views) * 100;
+  const shareRate = ((v.shares ?? 0) / views) * 100;
+  const saveRate = ((v.saves ?? 0) / views) * 100;
+  const tags = v.hashtags ?? [];
+  const generic = tags.filter((t) => GENERIC_TAGS.includes(t.toLowerCase()));
+  const desc = (v.desc ?? "").trim();
+
+  if (ctx.med > 0 && v.views < ctx.med * 0.3) {
+    out.push("Vues bridées : refais ce sujet dans un nouveau montage (nouvelle accroche, nouveau son tendance) plutôt que de le laisser tel quel.");
+  }
+  if (likeRate < 5) {
+    out.push(`Seulement ${likeRate.toFixed(1)}% de likes sur les vues : les 3 premières secondes ne créent pas d'accroche, commence directement par le résultat ou le conflit.`);
+  }
+  if (commentRate < 0.3) {
+    out.push("Presque pas de commentaires : termine par une question directe ou une affirmation clivante à la fin de la vidéo.");
+  }
+  if (shareRate < 0.5) {
+    out.push("Peu de partages : ajoute une info ou une punchline que les gens ont envie d'envoyer à un ami.");
+  }
+  if (saveRate < 0.5) {
+    out.push("Peu d'enregistrements : transforme le contenu en valeur utile (liste, tuto, astuce à retenir).");
+  }
+  if ((v.duration ?? 0) > 0 && (v.duration ?? 0) < 7) {
+    out.push(`Vidéo trop courte (${v.duration}s) : vise 15-25s pour laisser le temps de rewatch et de commenter.`);
+  }
+  if ((v.duration ?? 0) > 60) {
+    out.push(`Vidéo longue (${v.duration}s) : coupe le gras, garde le rythme sous 45s tant que la rétention n'est pas prouvée.`);
+  }
+  if (!desc || desc.replace(/#[\p{L}\p{N}_]+/gu, "").trim().length < 15) {
+    out.push("Description vide ou uniquement des hashtags : écris une phrase avec les mots-clés de ton sujet, TikTok s'en sert pour le classement.");
+  }
+  if (tags.length === 0) {
+    out.push("Aucun hashtag : mets-en 4 (1 large, 2 de niche, 1 de tendance).");
+  } else if (generic.length >= 3) {
+    out.push(`Trop de hashtags génériques (${generic.join(" ")}) : remplace-les par des hashtags de niche plus précis.`);
+  } else if (tags.length > 8) {
+    out.push("Trop de hashtags : garde-en 5 maximum, bien ciblés.");
+  }
+  if (!out.length) {
+    out.push("Rien à corriger : reproduis ce format (même accroche, même durée, mêmes hashtags) sur ton prochain post.");
+  }
+  return out.slice(0, 4);
+}
+
 export function detectShadowban(author: ScrapedAuthor, videos: Vid[]): ShadowbanBlock | undefined {
   const vids = [...videos].sort((a, b) => (b.createTime ?? 0) - (a.createTime ?? 0));
   if (vids.length < 3) return undefined;
@@ -130,6 +189,7 @@ export function detectShadowban(author: ScrapedAuthor, videos: Vid[]): Shadowban
     const reach = (v.views / followers) * 100;
     const flagged = med > 0 && v.views < med * 0.3;
     return {
+      fixes: videoFixes(v, { med, reach, engagementAvg }),
       id: v.id,
       desc: v.desc,
       cover: v.cover,
