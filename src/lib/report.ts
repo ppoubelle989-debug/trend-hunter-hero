@@ -566,6 +566,8 @@ export function buildReport(scraped: Scraped): Report {
     const hashtagStats = hashtagBlock(recent);
     const topVideos = topVideosBlock(recent);
     const monetization = monetizationBlock(scraped.author, recent);
+    const shadowban = detectShadowban(scraped.author, recent);
+
 
     return {
       kind: "profile",
