@@ -844,7 +844,7 @@ function Index() {
                           : "text-primary"
                     }`}
                   />
-                  Shadowban & portée
+                  Portée & diffusion
                 </h2>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${
@@ -944,8 +944,8 @@ function Index() {
                 ))}
               </ul>
               <p className="mt-4 text-xs text-muted-foreground">
-                Estimation basée sur les données publiques : TikTok ne communique aucun statut officiel
-                de shadowban.
+                Estimation basée sur les statistiques disponibles. Cela ne constitue pas une preuve
+                d'une limitation TikTok.
               </p>
             </section>
           )}
