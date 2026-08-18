@@ -13,6 +13,7 @@ export type ShadowbanVideo = {
   fixes: string[];
 };
 
+
 export type ShadowbanSignal = {
   label: string;
   detail: string;
