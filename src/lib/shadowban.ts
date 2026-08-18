@@ -89,8 +89,9 @@ function videoFixes(
   const desc = (v.desc ?? "").trim();
 
   if (ctx.med > 0 && v.views < ctx.med * 0.3) {
-    out.push("Vues bridées : refais ce sujet dans un nouveau montage (nouvelle accroche, nouveau son tendance) plutôt que de le laisser tel quel.");
+    out.push("Tester une nouvelle accroche et améliorer les premières secondes.");
   }
+
   if (likeRate < 5) {
     out.push(`Seulement ${likeRate.toFixed(1)}% de likes sur les vues : les 3 premières secondes ne créent pas d'accroche, commence directement par le résultat ou le conflit.`);
   }
