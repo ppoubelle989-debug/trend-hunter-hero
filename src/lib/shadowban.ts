@@ -147,7 +147,7 @@ export function detectShadowban(author: ScrapedAuthor, videos: Vid[]): Shadowban
 
   const signals: ShadowbanSignal[] = [
     {
-      label: "Effondrement des vues récentes",
+      label: "Baisse des vues récentes",
       detail:
         baseAvg > 0
           ? `${fmt(recentAvg)} vues en moyenne sur les ${recentSlice.length} dernières vidéos contre ${fmt(baseAvg)} avant (${drop >= 0 ? "+" : ""}${drop.toFixed(0)}%).`
@@ -156,25 +156,25 @@ export function detectShadowban(author: ScrapedAuthor, videos: Vid[]): Shadowban
       weight: 30,
     },
     {
-      label: "Portée très faible face aux abonnés",
-      detail: `Les vidéos récentes touchent ${reachPct.toFixed(1)}% de tes ${fmt(author.followers)} abonnés. En dessous de 10%, la distribution est probablement limitée.`,
+      label: "Portée faible face aux abonnés",
+      detail: `Les vidéos récentes touchent ${reachPct.toFixed(1)}% de tes ${fmt(author.followers)} abonnés.`,
       hit: author.followers >= 1000 && reachPct < 10,
       weight: 25,
     },
     {
       label: "Bon engagement mais peu de vues",
-      detail: `Engagement moyen ${engagementAvg.toFixed(1)}% pour seulement ${fmt(recentAvg)} vues : le contenu plaît mais n'est pas poussé dans le fil Pour Toi.`,
+      detail: `Engagement moyen ${engagementAvg.toFixed(1)}% pour ${fmt(recentAvg)} vues : le contenu plaît, la diffusion reste limitée pour l'instant.`,
       hit: engagementAvg >= 6 && reachPct < 20 && author.followers >= 500,
       weight: 20,
     },
     {
-      label: "Commentaires quasi inexistants",
-      detail: `Taux de commentaires ${commentRate.toFixed(2)}% des vues. Un taux proche de zéro peut signaler des commentaires filtrés ou une audience non ciblée.`,
+      label: "Peu de commentaires",
+      detail: `Taux de commentaires ${commentRate.toFixed(2)}% des vues.`,
       hit: commentRate < 0.05,
       weight: 10,
     },
     {
-      label: "Vidéos bloquées sous la médiane",
+      label: "Vidéos sous la médiane",
       detail: `${vids.filter((v) => med > 0 && v.views < med * 0.3).length} vidéo(s) sur ${vids.length} font moins de 30% de la médiane (${fmt(med)} vues).`,
       hit: med > 0 && vids.filter((v) => v.views < med * 0.3).length >= Math.ceil(vids.length / 3),
       weight: 15,
@@ -187,9 +187,37 @@ export function detectShadowban(author: ScrapedAuthor, videos: Vid[]): Shadowban
   );
   const level: ShadowbanBlock["level"] = risk >= 55 ? "risk" : risk >= 30 ? "watch" : "ok";
 
+  const nowSec = Date.now() / 1000;
+  const DISCLAIMER =
+    "Estimation basée sur les statistiques disponibles. Cela ne constitue pas une preuve d'une limitation TikTok.";
+
   const shadowVideos: ShadowbanVideo[] = vids.slice(0, 8).map((v) => {
     const reach = (v.views / followers) * 100;
-    const flagged = med > 0 && v.views < med * 0.3;
+    const views = Math.max(1, v.views);
+    const ageH = v.createTime ? Math.max(0, (nowSec - v.createTime) / 3600) : 999;
+    const eng =
+      ((v.likes + v.comments + (v.shares ?? 0) + (v.saves ?? 0)) / views) * 100;
+    const belowMed = med > 0 && v.views < med * 0.5;
+
+    let label: string;
+    let explain: string;
+    if (v.views < 200 && ageH < 24) {
+      label = "🟡 Données insuffisantes";
+      explain = "la vidéo est trop récente pour tirer une conclusion, laisse-lui 24 à 48 h.";
+    } else if (eng >= 8 && belowMed) {
+      label = "🟠 Démarrage lent";
+      explain = "la diffusion est actuellement faible, mais les signaux d'engagement sont encourageants.";
+    } else if (eng >= 6) {
+      label = "🟢 Signaux encourageants";
+      explain = `l'engagement est bon (${eng.toFixed(1)}%), le format fonctionne auprès de ceux qui la voient.`;
+    } else if (eng < 3) {
+      label = "🔴 Performance faible";
+      explain = `l'engagement est faible (${eng.toFixed(1)}%) : l'accroche et le sujet sont à retravailler.`;
+    } else {
+      label = "🟠 Démarrage lent";
+      explain = "la diffusion et l'engagement démarrent doucement, il faut renforcer les premières secondes.";
+    }
+
     return {
       fixes: videoFixes(v, { med, reach, engagementAvg }),
       id: v.id,
@@ -199,32 +227,30 @@ export function detectShadowban(author: ScrapedAuthor, videos: Vid[]): Shadowban
       engagement: v.engagement,
       reach: Number(reach.toFixed(1)),
       publishedAt: v.publishedAt,
-      flagged,
-      note: flagged
-        ? `Bridée : ${fmt(v.views)} vues, soit ${reach.toFixed(1)}% de tes abonnés (médiane ${fmt(med)}).`
-        : `${fmt(v.views)} vues — ${reach.toFixed(1)}% de tes abonnés, distribution normale.`,
+      flagged: label.includes("Performance faible"),
+      note: `${label} — ${explain} ${fmt(v.views)} vues, soit ${reach.toFixed(1)}% de tes abonnés. ${DISCLAIMER}`,
     };
   });
 
   const actions =
     level === "ok"
       ? [
-          "Aucune limitation visible : continue ton rythme de publication.",
+          "Continue ton rythme de publication, la diffusion suit ton historique.",
           "Surveille la portée après chaque nouvelle vidéo pour repérer une baisse anormale.",
         ]
       : [
-          "Arrête 48 h les hashtags génériques (#fyp, #pourtoi, #viral) : ils sont souvent associés au spam.",
-          "Vérifie l'onglet Paramètres > Compte > Statut du compte sur TikTok pour toute violation signalée.",
-          "Supprime la dernière vidéo qui a chuté si elle contient un lien, une marque ou un son protégé.",
-          "Publie 3 vidéos originales (sans repost, sans texte collé, sans watermark) et compare la portée.",
+          "Tester une nouvelle accroche et améliorer les premières secondes.",
+          "Varie les hashtags : 1 large, 2 de niche, 1 de tendance, plutôt que des tags trop génériques.",
+          "Publie 3 vidéos originales (sans repost, sans watermark) et compare la portée obtenue.",
+          "Vérifie l'onglet Paramètres > Compte > Statut du compte sur TikTok pour toute information officielle.",
         ];
 
   const verdict =
     level === "risk"
-      ? "Forte probabilité de bridage"
+      ? "Diffusion en baisse"
       : level === "watch"
         ? "Signaux à surveiller"
-        : "Aucun signe de shadowban";
+        : "Diffusion normale";
 
   return {
     risk,
@@ -232,8 +258,8 @@ export function detectShadowban(author: ScrapedAuthor, videos: Vid[]): Shadowban
     verdict,
     summary:
       level === "ok"
-        ? `Portée moyenne de ${reachPct.toFixed(1)}% des abonnés : la distribution semble normale.`
-        : `${signals.filter((s) => s.hit).length} signal(s) détecté(s) — portée à ${reachPct.toFixed(1)}% des abonnés sur les dernières vidéos.`,
+        ? `Portée moyenne de ${reachPct.toFixed(1)}% des abonnés : la distribution suit ton historique.`
+        : `${signals.filter((s) => s.hit).length} signal(s) détecté(s) — portée à ${reachPct.toFixed(1)}% des abonnés sur les dernières vidéos. ${DISCLAIMER}`,
     signals,
     videos: shadowVideos,
     medianViews: med,
@@ -242,3 +268,4 @@ export function detectShadowban(author: ScrapedAuthor, videos: Vid[]): Shadowban
     actions,
   };
 }
+
