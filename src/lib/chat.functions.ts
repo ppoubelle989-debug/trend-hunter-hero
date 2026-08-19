@@ -1,0 +1,62 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+const ChatInput = z.object({
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().min(1).max(4000),
+      }),
+    )
+    .min(1)
+    .max(30),
+  context: z.string().max(12000).optional(),
+});
+
+const SYSTEM = `Tu es "Assistant IA", un assistant généraliste francophone intégré à ViralScan (une app d'analyse TikTok).
+
+Règles :
+- Tu réponds à TOUTES les questions autorisées (général, code, maths, traduction, business, marketing, rédaction, tech, idées...). Ne force jamais un lien avec TikTok.
+- Si la question concerne le compte ou les vidéos analysées, utilise UNIQUEMENT les données fournies dans le contexte d'analyse. N'invente jamais de statistique.
+- Si une donnée n'est pas disponible, dis-le clairement.
+- Distingue explicitement : faits observés / estimations / hypothèses / recommandations.
+- N'affirme JAMAIS qu'un compte est "shadowban", "bridé", "limité" ou "bloqué par TikTok". Dis plutôt : "Les statistiques montrent une faible diffusion, mais ces données ne permettent pas de confirmer une limitation par TikTok."
+- Réponses concises, structurées, en français, en markdown léger.`;
+
+export const askAssistant = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => ChatInput.parse(input))
+  .handler(async ({ data }) => {
+    const key = process.env["LOVABLE_API_KEY"];
+    if (!key) throw new Error("LOVABLE_API_KEY manquante");
+
+    const system = data.context
+      ? `${SYSTEM}\n\nContexte d'analyse TikTok actuellement chargé dans l'app (JSON, données réelles) :\n${data.context}`
+      : `${SYSTEM}\n\nAucune analyse TikTok n'est chargée actuellement. Si l'utilisateur pose une question sur son compte, demande-lui de lancer d'abord une analyse.`;
+
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Lovable-API-Key": key,
+        "X-Lovable-AIG-SDK": "fetch",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-3.7-flash",
+        messages: [{ role: "system", content: system }, ...data.messages],
+      }),
+    });
+
+    if (!res.ok) {
+      const body = await res.text();
+      if (res.status === 429) throw new Error("Trop de requêtes, réessaie dans un instant.");
+      if (res.status === 402) throw new Error("Crédits IA épuisés pour cet espace de travail.");
+      throw new Error(`Erreur IA [${res.status}]: ${body.slice(0, 300)}`);
+    }
+
+    const json = (await res.json()) as {
+      choices?: { message?: { content?: string } }[];
+    };
+    const text = json.choices?.[0]?.message?.content?.trim();
+    return { text: text && text.length > 0 ? text : "Je n'ai pas réussi à générer de réponse." };
+  });
