@@ -1,0 +1,169 @@
+import { useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Bot, Loader2, Send, X } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { askAssistant } from "@/lib/chat.functions";
+import type { Report } from "@/lib/report";
+
+type Msg = { role: "user" | "assistant"; content: string };
+
+const SUGGESTIONS = [
+  "📈 Analyse mes stats",
+  "🔥 Ma vidéo peut encore percer ?",
+  "💡 Donne-moi une idée de vidéo",
+  "🤖 Pose une question",
+];
+
+function buildContext(report: Report | null) {
+  if (!report) return undefined;
+  const ctx = {
+    type: report.kind,
+    url: report.url,
+    extraitLe: report.fetchedAt,
+    compte: {
+      pseudo: report.author.uniqueId,
+      nom: report.author.nickname,
+      abonnes: report.author.followers,
+      abonnements: report.author.following,
+      likesTotaux: report.author.hearts,
+      nombreVideos: report.author.videoCount,
+      verifie: report.author.verified,
+      bio: report.author.signature,
+    },
+    niche: report.niche,
+    hashtagsSuggeres: report.suggestedHashtags,
+    santeCompte: report.account,
+    video: report.video ?? null,
+    dernieresVideos: (report.recent ?? []).map((r) => ({
+      desc: r.desc,
+      publieLe: r.publishedAt,
+      vues: r.views,
+      likes: r.likes,
+      commentaires: r.comments,
+      partages: r.shares,
+      favoris: r.saves,
+      engagement: Number(r.engagement.toFixed(2)),
+      score: r.score,
+      verdict: r.verdict,
+      hashtags: r.hashtags,
+    })),
+    timing: report.timing ?? null,
+    hashtagStats: report.hashtagStats ?? null,
+    monetisation: report.monetization ?? null,
+  };
+  return JSON.stringify(ctx).slice(0, 11500);
+}
+
+export function AiAssistant({ report }: { report: Report | null }) {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const ask = useServerFn(askAssistant);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
+  async function send(text: string) {
+    const clean = text.trim();
+    if (!clean || loading) return;
+    const next = [...messages, { role: "user" as const, content: clean }];
+    setMessages(next);
+    setInput("");
+    setLoading(true);
+    try {
+      const res = await ask({ data: { messages: next.slice(-16), context: buildContext(report) } });
+      setMessages([...next, { role: "assistant", content: res.text }]);
+    } catch (e) {
+      setMessages([
+        ...next,
+        { role: "assistant", content: e instanceof Error ? e.message : "Erreur inattendue." },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="glow fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-105"
+      >
+        <Bot className="h-4 w-4" /> Assistant IA
+      </button>
+    );
+  }
+
+  return (
+    <div className="surface-card rise-in fixed bottom-5 right-5 z-50 flex h-[560px] w-[min(92vw,25rem)] flex-col overflow-hidden">
+      <div className="flex items-start justify-between gap-2 border-b border-border/60 p-4">
+        <div>
+          <p className="section-title">
+            <Bot className="h-4 w-4 text-primary" /> Assistant IA
+          </p>
+          <p className="text-xs text-muted-foreground">Pose-moi n&apos;importe quelle question</p>
+        </div>
+        <Button size="icon" variant="ghost" onClick={() => setOpen(false)} aria-label="Fermer">
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
+
+      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+        {messages.length === 0 && (
+          <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">Suggestions rapides :</p>
+            {SUGGESTIONS.map((s) => (
+              <button
+                key={s}
+                onClick={() => void send(s)}
+                className="block w-full rounded-lg bg-secondary/60 px-3 py-2 text-left text-sm transition-colors hover:bg-secondary"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+        {messages.map((m, i) => (
+          <div
+            key={i}
+            className={
+              m.role === "user"
+                ? "ml-auto w-fit max-w-[85%] rounded-2xl bg-primary px-3 py-2 text-sm text-primary-foreground"
+                : "w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl bg-secondary/70 px-3 py-2 text-sm"
+            }
+          >
+            {m.content}
+          </div>
+        ))}
+        {loading && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Génération en cours…
+          </div>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send(input);
+        }}
+        className="flex gap-2 border-t border-border/60 p-3"
+      >
+        <Input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Écris ton message…"
+        />
+        <Button type="submit" size="icon" disabled={loading || !input.trim()}>
+          <Send className="h-4 w-4" />
+        </Button>
+      </form>
+    </div>
+  );
+}
