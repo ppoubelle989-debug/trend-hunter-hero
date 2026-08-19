@@ -65,5 +65,9 @@ export const askAssistant = createServerFn({ method: "POST" })
       choices?: { message?: { content?: string } }[];
     };
     const text = json.choices?.[0]?.message?.content?.trim();
-    return { text: text && text.length > 0 ? text : "Je n'ai pas réussi à générer de réponse." };
+    return {
+      text: text && text.length > 0 ? text : "Je n'ai pas réussi à générer de réponse.",
+      error: false as const,
+    };
+
   });
