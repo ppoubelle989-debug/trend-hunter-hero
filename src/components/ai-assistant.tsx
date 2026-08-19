@@ -134,7 +134,9 @@ export function AiAssistant({ report }: { report: Report | null }) {
             className={
               m.role === "user"
                 ? "ml-auto w-fit max-w-[85%] rounded-2xl bg-primary px-3 py-2 text-sm text-primary-foreground"
-                : "w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl bg-secondary/70 px-3 py-2 text-sm"
+                : m.error
+                  ? "w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl border border-orange-500/40 bg-orange-500/15 px-3 py-2 text-sm text-orange-200"
+                  : "w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl bg-secondary/70 px-3 py-2 text-sm"
             }
           >
             {m.content}
