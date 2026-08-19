@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 
 import { AlertDetailDialog } from "@/components/alert-detail";
+import { AiAssistant } from "@/components/ai-assistant";
 import { AlertEvidenceList } from "@/components/alert-evidence";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1331,8 +1332,10 @@ function Index() {
           </div>
         </div>
       )}
+      <AiAssistant report={report} />
     </main>
   );
+
 }
 
 
