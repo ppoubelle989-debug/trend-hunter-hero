@@ -28,7 +28,7 @@ export const askAssistant = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => ChatInput.parse(input))
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
-    if (!key) throw new Error("LOVABLE_API_KEY manquante");
+    if (!key) return { text: "Configuration IA manquante (clé absente).", error: true as const };
 
     const system = data.context
       ? `${SYSTEM}\n\nContexte d'analyse TikTok actuellement chargé dans l'app (JSON, données réelles) :\n${data.context}`
@@ -49,14 +49,25 @@ export const askAssistant = createServerFn({ method: "POST" })
 
     if (!res.ok) {
       const body = await res.text();
-      if (res.status === 429) throw new Error("Trop de requêtes, réessaie dans un instant.");
-      if (res.status === 402) throw new Error("Crédits IA épuisés pour cet espace de travail.");
-      throw new Error(`Erreur IA [${res.status}]: ${body.slice(0, 300)}`);
+      const msg =
+        res.status === 429
+          ? "Trop de requêtes, réessaie dans un instant."
+          : res.status === 402
+            ? "Crédits IA épuisés pour cet espace de travail. Ajoute des crédits dans Paramètres → Plans & crédits pour réactiver l'assistant."
+            : res.status === 403
+              ? "L'accès à l'IA est bloqué par les réglages de l'espace de travail."
+              : `Erreur IA [${res.status}]: ${body.slice(0, 200)}`;
+      return { text: msg, error: true as const };
     }
+
 
     const json = (await res.json()) as {
       choices?: { message?: { content?: string } }[];
     };
     const text = json.choices?.[0]?.message?.content?.trim();
-    return { text: text && text.length > 0 ? text : "Je n'ai pas réussi à générer de réponse." };
+    return {
+      text: text && text.length > 0 ? text : "Je n'ai pas réussi à générer de réponse.",
+      error: false as const,
+    };
+
   });
