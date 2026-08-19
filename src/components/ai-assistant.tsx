@@ -77,11 +77,11 @@ export function AiAssistant({ report }: { report: Report | null }) {
     setLoading(true);
     try {
       const res = await ask({ data: { messages: next.slice(-16), context: buildContext(report) } });
-      setMessages([...next, { role: "assistant", content: res.text }]);
+      setMessages([...next, { role: "assistant", content: res.text, error: res.error }]);
     } catch (e) {
       setMessages([
         ...next,
-        { role: "assistant", content: e instanceof Error ? e.message : "Erreur inattendue." },
+        { role: "assistant", content: e instanceof Error ? e.message : "Erreur inattendue.", error: true },
       ]);
     } finally {
       setLoading(false);
