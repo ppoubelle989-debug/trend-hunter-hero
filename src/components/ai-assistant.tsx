@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { askAssistant } from "@/lib/chat.functions";
 import type { Report } from "@/lib/report";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Msg = { role: "user" | "assistant"; content: string; error?: boolean };
 
 const SUGGESTIONS = [
   "📈 Analyse mes stats",
