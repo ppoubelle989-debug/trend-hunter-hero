@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { askAssistant } from "@/lib/chat.functions";
 import type { Report } from "@/lib/report";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Msg = { role: "user" | "assistant"; content: string; error?: boolean };
 
 const SUGGESTIONS = [
   "📈 Analyse mes stats",
@@ -77,11 +77,11 @@ export function AiAssistant({ report }: { report: Report | null }) {
     setLoading(true);
     try {
       const res = await ask({ data: { messages: next.slice(-16), context: buildContext(report) } });
-      setMessages([...next, { role: "assistant", content: res.text }]);
+      setMessages([...next, { role: "assistant", content: res.text, error: res.error }]);
     } catch (e) {
       setMessages([
         ...next,
-        { role: "assistant", content: e instanceof Error ? e.message : "Erreur inattendue." },
+        { role: "assistant", content: e instanceof Error ? e.message : "Erreur inattendue.", error: true },
       ]);
     } finally {
       setLoading(false);
@@ -134,7 +134,9 @@ export function AiAssistant({ report }: { report: Report | null }) {
             className={
               m.role === "user"
                 ? "ml-auto w-fit max-w-[85%] rounded-2xl bg-primary px-3 py-2 text-sm text-primary-foreground"
-                : "w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl bg-secondary/70 px-3 py-2 text-sm"
+                : m.error
+                  ? "w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl border border-orange-500/40 bg-orange-500/15 px-3 py-2 text-sm text-orange-200"
+                  : "w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl bg-secondary/70 px-3 py-2 text-sm"
             }
           >
             {m.content}
