@@ -1331,8 +1331,10 @@ function Index() {
           </div>
         </div>
       )}
+      <AiAssistant report={report} />
     </main>
   );
+
 }
 
 
