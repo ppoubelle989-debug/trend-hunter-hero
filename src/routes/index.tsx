@@ -399,6 +399,7 @@ function Index() {
   };
 
   const track = (r: Report) => {
+    saveLastReport(r);
     recordSnapshot({
       handle: r.author.uniqueId,
       nickname: r.author.nickname,
@@ -408,6 +409,7 @@ function Index() {
       hearts: r.author.hearts,
       videoCount: r.author.videoCount,
     });
+
     const found = detectAlerts(r);
     setAlerts(found.length ? found : loadAlerts(r.author.uniqueId));
   };
