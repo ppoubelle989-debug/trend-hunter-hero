@@ -41,6 +41,9 @@ import type { Report } from "@/lib/report";
 import { generateHooks } from "@/lib/hook-generator";
 import { detectAlerts, loadAlerts, clearAlerts, type Alert } from "@/lib/alerts";
 import { recordSnapshot } from "@/lib/snapshots";
+import { saveLastReport } from "@/lib/last-report";
+import { VideoPreview } from "@/components/video-preview";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -399,6 +402,7 @@ function Index() {
   };
 
   const track = (r: Report) => {
+    saveLastReport(r);
     recordSnapshot({
       handle: r.author.uniqueId,
       nickname: r.author.nickname,
@@ -408,6 +412,7 @@ function Index() {
       hearts: r.author.hearts,
       videoCount: r.author.videoCount,
     });
+
     const found = detectAlerts(r);
     setAlerts(found.length ? found : loadAlerts(r.author.uniqueId));
   };
@@ -515,7 +520,7 @@ function Index() {
           ))}
         </div>
 
-        <div className="mt-5">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           <Link
             to="/evolution"
             className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
@@ -524,11 +529,24 @@ function Index() {
           </Link>
           <Link
             to="/alertes"
-            className="ml-2 inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
+            className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
           >
             <Bell className="size-3.5" /> Historique des alertes
           </Link>
+          <Link
+            to="/chatbot"
+            className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
+          >
+            <Sparkles className="size-3.5" /> Assistant IA
+          </Link>
+          <Link
+            to="/parametres"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-primary"
+          >
+            <SettingsIcon className="size-3.5" /> Paramètres
+          </Link>
         </div>
+
 
         {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
 

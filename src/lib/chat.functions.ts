@@ -12,7 +12,10 @@ const ChatInput = z.object({
     .min(1)
     .max(30),
   context: z.string().max(12000).optional(),
+  tone: z.enum(["direct", "pedagogue", "amical"]).optional(),
+  length: z.enum(["court", "detaille"]).optional(),
 });
+
 
 const SYSTEM = `Tu es "Assistant IA", un assistant généraliste francophone intégré à ViralScan (une app d'analyse TikTok).
 
@@ -30,9 +33,20 @@ export const askAssistant = createServerFn({ method: "POST" })
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { text: "Configuration IA manquante (clé absente).", error: true as const };
 
+    const style = [
+      data.tone === "pedagogue"
+        ? "Adopte un ton pédagogue, explique les notions."
+        : data.tone === "amical"
+          ? "Adopte un ton amical et encourageant."
+          : "Adopte un ton direct et factuel.",
+      data.length === "detaille"
+        ? "Développe tes réponses avec des exemples."
+        : "Va droit au but, réponses courtes.",
+    ].join(" ");
+
     const system = data.context
-      ? `${SYSTEM}\n\nContexte d'analyse TikTok actuellement chargé dans l'app (JSON, données réelles) :\n${data.context}`
-      : `${SYSTEM}\n\nAucune analyse TikTok n'est chargée actuellement. Si l'utilisateur pose une question sur son compte, demande-lui de lancer d'abord une analyse.`;
+      ? `${SYSTEM}\n${style}\n\nContexte d'analyse TikTok actuellement chargé dans l'app (JSON, données réelles) :\n${data.context}`
+      : `${SYSTEM}\n${style}\n\nAucune analyse TikTok n'est chargée actuellement. Si l'utilisateur pose une question sur son compte, demande-lui de lancer d'abord une analyse.`;
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -52,13 +66,12 @@ export const askAssistant = createServerFn({ method: "POST" })
       const msg =
         res.status === 429
           ? "Trop de requêtes, réessaie dans un instant."
-          : res.status === 402
-            ? "Crédits IA épuisés pour cet espace de travail. Ajoute des crédits dans Paramètres → Plans & crédits pour réactiver l'assistant."
-            : res.status === 403
-              ? "L'accès à l'IA est bloqué par les réglages de l'espace de travail."
-              : `Erreur IA [${res.status}]: ${body.slice(0, 200)}`;
+          : res.status === 402 || res.status === 403
+            ? "L'assistant est momentanément indisponible. Réessaie un peu plus tard."
+            : `Erreur IA [${res.status}]: ${body.slice(0, 200)}`;
       return { text: msg, error: true as const };
     }
+
 
 
     const json = (await res.json()) as {
