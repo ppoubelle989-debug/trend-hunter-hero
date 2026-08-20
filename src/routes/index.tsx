@@ -41,6 +41,9 @@ import type { Report } from "@/lib/report";
 import { generateHooks } from "@/lib/hook-generator";
 import { detectAlerts, loadAlerts, clearAlerts, type Alert } from "@/lib/alerts";
 import { recordSnapshot } from "@/lib/snapshots";
+import { saveLastReport } from "@/lib/last-report";
+import { VideoPreview } from "@/components/video-preview";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
