@@ -12,7 +12,10 @@ const ChatInput = z.object({
     .min(1)
     .max(30),
   context: z.string().max(12000).optional(),
+  tone: z.enum(["direct", "pedagogue", "amical"]).optional(),
+  length: z.enum(["court", "detaille"]).optional(),
 });
+
 
 const SYSTEM = `Tu es "Assistant IA", un assistant généraliste francophone intégré à ViralScan (une app d'analyse TikTok).
 
