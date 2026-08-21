@@ -49,8 +49,13 @@ function ChatbotPage() {
   }, []);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
+
+  useEffect(() => {
+    if (!loading) inputRef.current?.focus();
+  }, [loading]);
 
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-3xl flex-col gap-4 px-4 py-8">
