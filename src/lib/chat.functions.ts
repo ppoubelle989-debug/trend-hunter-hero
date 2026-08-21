@@ -62,13 +62,15 @@ export const askAssistant = createServerFn({ method: "POST" })
     });
 
     if (!res.ok) {
+      const lastUser = [...data.messages].reverse().find((m) => m.role === "user")?.content ?? "";
+      if (res.status === 402 || res.status === 403 || res.status >= 500) {
+        return { text: localAnswer(lastUser, data.context), error: false as const };
+      }
       const body = await res.text();
       const msg =
         res.status === 429
           ? "Trop de requêtes, réessaie dans un instant."
-          : res.status === 402 || res.status === 403
-            ? "L'assistant est momentanément indisponible. Réessaie un peu plus tard."
-            : `Erreur IA [${res.status}]: ${body.slice(0, 200)}`;
+          : `Erreur IA [${res.status}]: ${body.slice(0, 200)}`;
       return { text: msg, error: true as const };
     }
 
