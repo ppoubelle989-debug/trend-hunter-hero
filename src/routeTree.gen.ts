@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AlertesRouteImport } from './routes/alertes'
+import { Route as ChatbotRouteImport } from './routes/chatbot'
 import { Route as EvolutionRouteImport } from './routes/evolution'
+import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 
 const IndexRoute = IndexRouteImport.update({
@@ -24,9 +26,19 @@ const AlertesRoute = AlertesRouteImport.update({
   path: '/alertes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatbotRoute = ChatbotRouteImport.update({
+  id: '/chatbot',
+  path: '/chatbot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EvolutionRoute = EvolutionRouteImport.update({
   id: '/evolution',
   path: '/evolution',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParametresRoute = ParametresRouteImport.update({
+  id: '/parametres',
+  path: '/parametres',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -38,34 +50,61 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/alertes': typeof AlertesRoute
+  '/chatbot': typeof ChatbotRoute
   '/evolution': typeof EvolutionRoute
+  '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/alertes': typeof AlertesRoute
+  '/chatbot': typeof ChatbotRoute
   '/evolution': typeof EvolutionRoute
+  '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/alertes': typeof AlertesRoute
+  '/chatbot': typeof ChatbotRoute
   '/evolution': typeof EvolutionRoute
+  '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/alertes' | '/evolution' | '/sitemap.xml'
+  fullPaths:
+    | '/'
+    | '/alertes'
+    | '/chatbot'
+    | '/evolution'
+    | '/parametres'
+    | '/sitemap.xml'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/alertes' | '/evolution' | '/sitemap.xml'
-  id: '__root__' | '/' | '/alertes' | '/evolution' | '/sitemap.xml'
+  to:
+    | '/'
+    | '/alertes'
+    | '/chatbot'
+    | '/evolution'
+    | '/parametres'
+    | '/sitemap.xml'
+  id:
+    | '__root__'
+    | '/'
+    | '/alertes'
+    | '/chatbot'
+    | '/evolution'
+    | '/parametres'
+    | '/sitemap.xml'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AlertesRoute: typeof AlertesRoute
+  ChatbotRoute: typeof ChatbotRoute
   EvolutionRoute: typeof EvolutionRoute
+  ParametresRoute: typeof ParametresRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
@@ -85,11 +124,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AlertesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chatbot': {
+      id: '/chatbot'
+      path: '/chatbot'
+      fullPath: '/chatbot'
+      preLoaderRoute: typeof ChatbotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/evolution': {
       id: '/evolution'
       path: '/evolution'
       fullPath: '/evolution'
       preLoaderRoute: typeof EvolutionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parametres': {
+      id: '/parametres'
+      path: '/parametres'
+      fullPath: '/parametres'
+      preLoaderRoute: typeof ParametresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -105,7 +158,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AlertesRoute: AlertesRoute,
+  ChatbotRoute: ChatbotRoute,
   EvolutionRoute: EvolutionRoute,
+  ParametresRoute: ParametresRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
