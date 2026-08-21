@@ -60,7 +60,7 @@ function ChatbotPage() {
   }, [loading]);
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-3xl flex-col gap-4 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-8">
       <div className="flex items-center justify-between gap-2">
         <Link
           to="/"
@@ -82,8 +82,8 @@ function ChatbotPage() {
           : "Aucune analyse récente — l'assistant répond quand même à tout."}
       </p>
 
-      <div className="surface-card flex min-h-[55svh] flex-1 flex-col overflow-hidden">
-        <div className="flex-1 space-y-3 overflow-y-auto p-4">
+      <div className="surface-card flex h-[70svh] min-h-[420px] flex-col overflow-hidden">
+        <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
           {messages.length === 0 && (
             <div className="space-y-2">
               <p className="text-xs text-muted-foreground">Suggestions rapides :</p>
@@ -130,6 +130,8 @@ function ChatbotPage() {
           className="flex gap-2 border-t border-border/60 p-3"
         >
           <Input
+            ref={inputRef}
+            autoFocus
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Écris ton message…"
