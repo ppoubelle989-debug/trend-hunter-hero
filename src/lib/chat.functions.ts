@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { localAnswer } from "@/lib/local-assistant";
+
 const ChatInput = z.object({
   messages: z
     .array(
