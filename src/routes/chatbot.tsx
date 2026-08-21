@@ -41,6 +41,8 @@ function ChatbotPage() {
   const { messages, loading, send, reset } = useAssistant(report);
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setReport(loadLastReport());
