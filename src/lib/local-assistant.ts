@@ -58,7 +58,15 @@ export function localAnswer(question: string, context?: string): string {
   const vids = c?.dernieresVideos ?? [];
   const best = [...vids].sort((a, b) => (b.vues ?? 0) - (a.vues ?? 0))[0];
 
-  if (!c && /(stat|compte|vidéo|video|niche|hashtag|abonn)/.test(q)) {
+  if (/(idée|idee|contenu|poster|publier)/.test(q)) {
+    return ["Idées de vidéos :", ...IDEAS.map((i) => `- ${i}`)].join("\n");
+  }
+
+  if (/(accroche|hook|phrase)/.test(q)) {
+    return ["Accroches à tester :", ...HOOKS.map((h) => `- « ${h} »`)].join("\n");
+  }
+
+  if (!c && /(mes stat|mon compte|ma niche|mes vidéos|mes videos|mes abonn|ma vidéo|ma video)/.test(q)) {
     return "Aucune analyse n'est chargée. Colle le lien de ton compte ou d'une vidéo sur l'accueil, puis reviens me poser la question.";
   }
 
