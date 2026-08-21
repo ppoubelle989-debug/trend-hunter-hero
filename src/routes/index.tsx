@@ -27,7 +27,7 @@ import {
   AlertTriangle,
   ArrowUpRight,
   ShieldAlert,
-  Settings as SettingsIcon,
+  Settings,
 } from "lucide-react";
 
 import { AlertDetailDialog } from "@/components/alert-detail";
@@ -544,7 +544,7 @@ function Index() {
             to="/parametres"
             className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-primary"
           >
-            <SettingsIcon className="size-3.5" /> Paramètres
+            <Settings className="size-3.5" /> Paramètres
           </Link>
         </div>
 
