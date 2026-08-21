@@ -27,6 +27,7 @@ import {
   AlertTriangle,
   ArrowUpRight,
   ShieldAlert,
+  Settings as SettingsIcon,
 } from "lucide-react";
 
 import { AlertDetailDialog } from "@/components/alert-detail";
