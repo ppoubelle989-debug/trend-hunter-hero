@@ -93,13 +93,6 @@ export function localAnswer(question: string, context?: string): string {
       .join("\n");
   }
 
-  if (/(idée|idee|contenu|poster|publier)/.test(q)) {
-    return ["Idées de vidéos :", ...IDEAS.map((i) => `- ${i}`)].join("\n");
-  }
-
-  if (/(accroche|hook|phrase)/.test(q)) {
-    return ["Accroches à tester :", ...HOOKS.map((h) => `- « ${h} »`)].join("\n");
-  }
 
   if (/hashtag/.test(q)) {
     const tags = c?.hashtagsSuggeres ?? ["#pourtoi", "#fyp", "#viral"];
