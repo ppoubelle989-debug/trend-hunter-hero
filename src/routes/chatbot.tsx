@@ -74,15 +74,15 @@ function ChatbotPage() {
       </p>
 
       <div className="surface-card flex h-[70svh] min-h-[420px] flex-col overflow-hidden">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-border/60 px-4 py-3">
+        <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-border/60 px-4 py-3 sm:grid-cols-[1fr_auto_1fr]">
           <Link
             to="/"
-            className="inline-flex min-w-0 items-center gap-2 rounded-full border border-border px-2 py-1.5 text-xs font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-primary sm:px-3"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-2 py-1.5 text-xs font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-primary sm:px-3"
           >
             <ArrowLeft className="size-3.5 shrink-0" />
-            <span className="truncate">Retour à l&apos;accueil</span>
+            <span className="whitespace-nowrap">Retour à l&apos;accueil</span>
           </Link>
-          <h1 className="flex items-center gap-2 text-sm font-semibold sm:text-base">
+          <h1 className="flex items-center justify-center gap-2 text-sm font-semibold sm:text-base">
             <Bot className="h-5 w-5 shrink-0 text-primary" /> Assistant IA
           </h1>
           <Link
