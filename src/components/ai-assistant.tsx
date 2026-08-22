@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Bot, Loader2, Send, X } from "lucide-react";
+import { ArrowLeft, Bot, Loader2, Send, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,17 +102,27 @@ export function AiAssistant({ report }: { report: Report | null }) {
 
   return (
     <div className="surface-card rise-in fixed bottom-5 right-5 z-50 flex h-[560px] w-[min(92vw,25rem)] flex-col overflow-hidden">
-      <div className="flex items-start justify-between gap-2 border-b border-border/60 p-4">
+      <div className="space-y-2 border-b border-border/60 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            to="/"
+            onClick={() => setOpen(false)}
+            className="inline-flex items-center gap-1 rounded-full bg-secondary/60 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors hover:bg-secondary"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Retour à l&apos;accueil
+          </Link>
+          <Button size="icon" variant="ghost" onClick={() => setOpen(false)} aria-label="Fermer">
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
         <div>
           <p className="section-title">
             <Bot className="h-4 w-4 text-primary" /> Assistant IA
           </p>
           <p className="text-xs text-muted-foreground">Pose-moi n&apos;importe quelle question</p>
         </div>
-        <Button size="icon" variant="ghost" onClick={() => setOpen(false)} aria-label="Fermer">
-          <X className="h-4 w-4" />
-        </Button>
       </div>
+
 
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {messages.length === 0 && (
