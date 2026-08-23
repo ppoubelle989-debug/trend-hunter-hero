@@ -7,6 +7,7 @@ import {
 } from "./analysis";
 import type { ProfileVideo, Scraped, ScrapedAuthor } from "./tiktok.types";
 import { detectShadowban, type ShadowbanBlock } from "./shadowban";
+import { buildQuality, type QualityBlock } from "./data-quality";
 
 export type TopVideoItem = {
   id: string;
@@ -24,6 +25,7 @@ export type Report = {
   kind: "video" | "profile";
   url: string;
   fetchedAt: string;
+  quality: QualityBlock;
   author: ScrapedAuthor;
   niche: { name: string; confidence: number; ranking: { name: string; hits: number }[] };
   suggestedHashtags: string[];
@@ -569,10 +571,20 @@ export function buildReport(scraped: Scraped): Report {
     const shadowban = detectShadowban(scraped.author, recent);
 
 
+    const fetchedAt = new Date().toISOString();
+
     return {
       kind: "profile",
       url: scraped.url,
-      fetchedAt: new Date().toISOString(),
+      fetchedAt,
+      quality: buildQuality({
+        kind: "profile",
+        url: scraped.url,
+        fetchedAt,
+        author: scraped.author,
+        recent,
+        niche,
+      }),
       author: scraped.author,
       niche,
       suggestedHashtags: suggestHashtags(niche.name, tags),
@@ -611,10 +623,29 @@ export function buildReport(scraped: Scraped): Report {
   if (scraped.duration > 60)
     advices.push("Vidéo longue : place un rebondissement toutes les 10 secondes pour tenir la rétention.");
 
+  const fetchedAt = new Date().toISOString();
+
   return {
     kind: "video",
     url: scraped.url,
-    fetchedAt: new Date().toISOString(),
+    fetchedAt,
+    quality: buildQuality({
+      kind: "video",
+      url: scraped.url,
+      fetchedAt,
+      author: scraped.author,
+      recent: [],
+      video: {
+        views: scraped.views,
+        likes: scraped.likes,
+        comments: scraped.comments,
+        shares: scraped.shares,
+        saves: scraped.saves,
+        duration: scraped.duration,
+        cover: scraped.cover,
+      },
+      niche,
+    }),
     author: scraped.author,
     niche,
     suggestedHashtags: suggestHashtags(niche.name, scraped.hashtags),
