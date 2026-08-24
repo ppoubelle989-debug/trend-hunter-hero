@@ -427,27 +427,42 @@ function Index() {
 
     const found = detectAlerts(r);
     setAlerts(found.length ? found : loadAlerts(r.author.uniqueId));
+    setSaved(saveAnalysis(r));
   };
 
+  const openSaved = (entry: SavedAnalysis) => {
+    setReport(entry.report);
+    setDeltas(null);
+    setError(null);
+    setRefreshError(null);
+    setFromCache(true);
+    lastUrl.current = entry.url;
+    setUrl(entry.url);
+  };
 
   const run = async (value: string) => {
     if (!value.trim() || loading) return;
     setLoading(true);
     setError(null);
+    setRefreshError(null);
     setDeltas(null);
     try {
       const res = await analyze({ data: { url: value.trim() } });
       if (res.error || !res.report) {
-        setError(res.error ?? "Analyse impossible.");
+        setError(res.error ?? "Analyse impossible : TikTok n'a renvoyé aucune donnée exploitable.");
         setReport(null);
+        setFromCache(false);
       } else {
         setReport(res.report);
+        setFromCache(false);
         track(res.report);
         lastUrl.current = value.trim();
         pushHistory(value.trim());
       }
     } catch {
-      setError("Analyse impossible pour le moment. Réessaie dans un instant.");
+      setError(
+        "Impossible de contacter la source pour le moment (réseau ou TikTok indisponible). Aucune donnée n'a été inventée : réessaie dans un instant.",
+      );
     } finally {
       setLoading(false);
     }
@@ -457,17 +472,28 @@ function Index() {
     const target = lastUrl.current;
     if (!target || loading || refreshing) return;
     setRefreshing(true);
+    setRefreshError(null);
     try {
       const res = await analyze({ data: { url: target } });
       if (res.report) {
         track(res.report);
+        setFromCache(false);
         setReport((prev) => {
           if (prev) setDeltas(diffReports(prev, res.report!));
           return res.report;
         });
+      } else {
+        // On conserve les dernières données réelles, en le signalant clairement.
+        setFromCache(true);
+        setRefreshError(
+          `Actualisation impossible : ${res.error ?? "la source n'a rien renvoyé"}. Les valeurs affichées sont celles de la dernière récupération réussie.`,
+        );
       }
     } catch {
-      /* silencieux : on garde les dernières données */
+      setFromCache(true);
+      setRefreshError(
+        "Actualisation impossible (source injoignable). Les valeurs affichées sont celles de la dernière récupération réussie.",
+      );
     } finally {
       setRefreshing(false);
     }
