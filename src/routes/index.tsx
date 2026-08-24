@@ -375,6 +375,7 @@ function Index() {
     } catch {
       /* ignore */
     }
+    setSaved(loadAnalyses());
   }, []);
 
   const pushHistory = (value: string) => {
