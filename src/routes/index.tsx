@@ -44,6 +44,13 @@ import { detectAlerts, loadAlerts, clearAlerts, type Alert } from "@/lib/alerts"
 import { recordSnapshot } from "@/lib/snapshots";
 import { saveLastReport } from "@/lib/last-report";
 import { VideoPreview } from "@/components/video-preview";
+import { DataQualityPanel } from "@/components/data-quality";
+import {
+  clearAnalyses,
+  loadAnalyses,
+  saveAnalysis,
+  type SavedAnalysis,
+} from "@/lib/analyses-history";
 
 
 export const Route = createFileRoute("/")({
