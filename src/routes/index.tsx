@@ -608,8 +608,64 @@ function Index() {
         )}
       </header>
 
+      {saved.length > 0 && (
+        <section className="surface-card mt-10 p-5 text-left">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-sm font-semibold">Analyses sauvegardées</h2>
+            <span className="text-xs text-muted-foreground">
+              {saved.length} analyse{saved.length > 1 ? "s" : ""} réellement récupérée
+              {saved.length > 1 ? "s" : ""} · stockées sur cet appareil
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="ml-auto"
+              onClick={() => setSaved(clearAnalyses())}
+            >
+              Vider l&apos;historique
+            </Button>
+          </div>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {saved.map((a) => (
+              <li key={a.id}>
+                <button
+                  type="button"
+                  onClick={() => openSaved(a)}
+                  className="flex w-full items-center gap-3 rounded-xl border border-border/60 bg-secondary/40 p-2 text-left transition hover:border-primary/40"
+                >
+                  {a.cover ? (
+                    <img src={a.cover} alt="" className="h-12 w-9 shrink-0 rounded object-cover" loading="lazy" />
+                  ) : null}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">
+                      @{a.handle} · {a.kind === "video" ? "vidéo" : "compte"}
+                    </span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {a.views !== null ? `${a.views.toLocaleString("fr-FR")} vues · ` : ""}
+                      analysée le {fmtDateTime(a.analyzedAt)}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-xs">
+                    {a.quality === "complete" ? "🟢" : a.quality === "partial" ? "🟡" : "🔴"}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {report && (
         <div className="rise-in mt-12 space-y-6 text-left">
+          <DataQualityPanel
+            report={report}
+            refreshing={refreshing}
+            refreshError={refreshError}
+            fromCache={fromCache}
+            onRefresh={() => void refresh()}
+          />
+
 
           <section className="surface-card flex flex-wrap items-center gap-3 p-4 text-sm">
             <span className="flex items-center gap-2 text-muted-foreground">
