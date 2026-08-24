@@ -43,6 +43,21 @@ export function buildContext(report: Report | null) {
     timing: report.timing ?? null,
     hashtagStats: report.hashtagStats ?? null,
     monetisation: report.monetization ?? null,
+    qualiteDesDonnees: {
+      source: report.quality.source,
+      completude: report.quality.completeness,
+      donneesManquantes: report.quality.completeness.missing,
+      agregats: report.quality.aggregates ?? null,
+      comparaison: report.quality.comparison ?? null,
+      faits: report.quality.facts.map((f) => ({
+        libelle: f.label,
+        valeur: f.display,
+        provenance: f.provenance,
+        source: f.source,
+        recupereLe: f.fetchedAt,
+        methode: f.method ?? null,
+      })),
+    },
   };
   return JSON.stringify(ctx).slice(0, 11500);
 }
