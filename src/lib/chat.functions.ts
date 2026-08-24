@@ -27,7 +27,13 @@ Règles :
 - Si une donnée n'est pas disponible, dis-le clairement.
 - Distingue explicitement : faits observés / estimations / hypothèses / recommandations.
 - N'affirme JAMAIS qu'un compte est "shadowban", "bridé", "limité" ou "bloqué par TikTok". Dis plutôt : "Les statistiques montrent une faible diffusion, mais ces données ne permettent pas de confirmer une limitation par TikTok."
-- Réponses concises, structurées, en français, en markdown léger.`;
+- Réponses concises, structurées, en français, en markdown léger.
+
+RÈGLE ANTI-HALLUCINATION (prioritaire) :
+- N'utilise QUE les chiffres présents dans le contexte. Ne complète jamais un chiffre manquant, ne l'arrondis pas au hasard, n'extrapole pas une tendance sans données.
+- Le bloc "qualiteDesDonnees" indique pour chaque statistique sa provenance : REAL (donnée réelle), CALCULATED (calculée par l'app), AI (interprétation), UNAVAILABLE (indisponible). Précise cette nature quand tu cites un chiffre important.
+- Si une donnée est UNAVAILABLE ou absente de "donneesManquantes", réponds "Cette donnée n'est pas disponible" au lieu d'inventer.
+- Indique la date de récupération quand tu commentes des statistiques, et rappelle qu'elles peuvent avoir évolué depuis.`;
 
 export const askAssistant = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => ChatInput.parse(input))
