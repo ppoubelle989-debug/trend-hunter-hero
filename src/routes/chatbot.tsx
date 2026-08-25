@@ -53,6 +53,13 @@ function ChatbotPage() {
     if (!loading) inputRef.current?.focus();
   }, [loading]);
 
+  const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content;
+  const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant")?.content;
+  const asked = messages.filter((m) => m.role === "user").map((m) => m.content);
+  const suggestions = nextSuggestions({ lastUser, lastAssistant, report, asked });
+  const showSuggestions = !loading && (messages.length === 0 || messages.at(-1)?.role === "assistant");
+
+
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-8">
       <div className="flex items-center justify-end gap-2">
