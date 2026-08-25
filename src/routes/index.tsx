@@ -43,6 +43,7 @@ import { generateHooks } from "@/lib/hook-generator";
 import { detectAlerts, loadAlerts, clearAlerts, type Alert } from "@/lib/alerts";
 import { recordSnapshot } from "@/lib/snapshots";
 import { saveLastReport } from "@/lib/last-report";
+import { takePendingAnalysis } from "@/lib/pending-open";
 import { VideoPreview } from "@/components/video-preview";
 import { DataQualityPanel } from "@/components/data-quality";
 import {
