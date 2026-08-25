@@ -440,6 +440,15 @@ function Index() {
     setUrl(entry.url);
   };
 
+  useEffect(() => {
+    const id = takePendingAnalysis();
+    if (!id) return;
+    const entry = loadAnalyses().find((a) => a.id === id);
+    if (entry) openSaved(entry);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+
   const run = async (value: string) => {
     if (!value.trim() || loading) return;
     setLoading(true);

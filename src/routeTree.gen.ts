@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AlertesRouteImport } from './routes/alertes'
 import { Route as ChatbotRouteImport } from './routes/chatbot'
 import { Route as EvolutionRouteImport } from './routes/evolution'
+import { Route as HistoriqueRouteImport } from './routes/historique'
 import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 
@@ -36,6 +37,11 @@ const EvolutionRoute = EvolutionRouteImport.update({
   path: '/evolution',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HistoriqueRoute = HistoriqueRouteImport.update({
+  id: '/historique',
+  path: '/historique',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ParametresRoute = ParametresRouteImport.update({
   id: '/parametres',
   path: '/parametres',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/alertes': typeof AlertesRoute
   '/chatbot': typeof ChatbotRoute
   '/evolution': typeof EvolutionRoute
+  '/historique': typeof HistoriqueRoute
   '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/alertes': typeof AlertesRoute
   '/chatbot': typeof ChatbotRoute
   '/evolution': typeof EvolutionRoute
+  '/historique': typeof HistoriqueRoute
   '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
@@ -69,6 +77,7 @@ export interface FileRoutesById {
   '/alertes': typeof AlertesRoute
   '/chatbot': typeof ChatbotRoute
   '/evolution': typeof EvolutionRoute
+  '/historique': typeof HistoriqueRoute
   '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
@@ -79,6 +88,7 @@ export interface FileRouteTypes {
     | '/alertes'
     | '/chatbot'
     | '/evolution'
+    | '/historique'
     | '/parametres'
     | '/sitemap.xml'
   fileRoutesByTo: FileRoutesByTo
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/alertes'
     | '/chatbot'
     | '/evolution'
+    | '/historique'
     | '/parametres'
     | '/sitemap.xml'
   id:
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/alertes'
     | '/chatbot'
     | '/evolution'
+    | '/historique'
     | '/parametres'
     | '/sitemap.xml'
   fileRoutesById: FileRoutesById
@@ -104,6 +116,7 @@ export interface RootRouteChildren {
   AlertesRoute: typeof AlertesRoute
   ChatbotRoute: typeof ChatbotRoute
   EvolutionRoute: typeof EvolutionRoute
+  HistoriqueRoute: typeof HistoriqueRoute
   ParametresRoute: typeof ParametresRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
@@ -138,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EvolutionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/historique': {
+      id: '/historique'
+      path: '/historique'
+      fullPath: '/historique'
+      preLoaderRoute: typeof HistoriqueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/parametres': {
       id: '/parametres'
       path: '/parametres'
@@ -160,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlertesRoute: AlertesRoute,
   ChatbotRoute: ChatbotRoute,
   EvolutionRoute: EvolutionRoute,
+  HistoriqueRoute: HistoriqueRoute,
   ParametresRoute: ParametresRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
