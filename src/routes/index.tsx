@@ -28,6 +28,7 @@ import {
   ArrowUpRight,
   ShieldAlert,
   Settings,
+  History,
 } from "lucide-react";
 
 import { AlertDetailDialog } from "@/components/alert-detail";
