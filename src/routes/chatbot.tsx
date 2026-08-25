@@ -115,6 +115,24 @@ function ChatbotPage() {
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Génération en cours…
             </div>
           )}
+          {showSuggestions && (
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">
+                {messages.length === 0 ? "Suggestions rapides :" : "Pour continuer :"}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {suggestions.map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => void send(s)}
+                    className="max-w-full rounded-full border border-border/60 bg-secondary/60 px-3 py-1.5 text-left text-xs transition-colors hover:border-primary/50 hover:bg-secondary"
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div ref={endRef} />
         </div>
 
