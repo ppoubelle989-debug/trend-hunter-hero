@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAssistant } from "@/lib/use-assistant";
 import { loadLastReport } from "@/lib/last-report";
+import { nextSuggestions } from "@/lib/suggestions";
 import type { Report } from "@/lib/report";
 
 export const Route = createFileRoute("/chatbot")({
