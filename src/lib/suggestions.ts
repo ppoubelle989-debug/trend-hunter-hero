@@ -140,7 +140,7 @@ export function nextSuggestions(opts: {
     if (pseudo) push(`👤 Que changer sur le compte @${pseudo} ?`);
     if (report.video) push("🎬 Analyse en détail la vidéo chargée");
     if (report.recent?.length) push("🏆 Quelle est ma meilleure vidéo et pourquoi ?");
-    if (report.niche?.label) push(`🎯 Comment progresser dans la niche ${report.niche.label} ?`);
+    if (report.niche?.name) push(`🎯 Comment progresser dans la niche ${report.niche.name} ?`);
   }
 
   GENERIC.forEach(push);
