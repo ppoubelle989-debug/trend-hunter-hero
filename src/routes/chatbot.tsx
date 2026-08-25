@@ -29,12 +29,6 @@ export const Route = createFileRoute("/chatbot")({
   component: ChatbotPage,
 });
 
-const SUGGESTIONS = [
-  "📈 Analyse mes stats",
-  "🔥 Ma vidéo peut encore percer ?",
-  "💡 Donne-moi une idée de vidéo",
-  "🎯 Quels hashtags utiliser ?",
-];
 
 function ChatbotPage() {
   const [report, setReport] = useState<Report | null>(null);
