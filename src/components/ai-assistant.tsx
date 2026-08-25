@@ -144,6 +144,29 @@ export function AiAssistant({ report }: { report: Report | null }) {
             <Loader2 className="h-3.5 w-3.5 animate-spin" /> Génération en cours…
           </div>
         )}
+        {!loading && (messages.length === 0 || messages.at(-1)?.role === "assistant") && (
+          <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">
+              {messages.length === 0 ? "Suggestions rapides :" : "Pour continuer :"}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {nextSuggestions({
+                lastUser: [...messages].reverse().find((m) => m.role === "user")?.content,
+                lastAssistant: [...messages].reverse().find((m) => m.role === "assistant")?.content,
+                report,
+                asked: messages.filter((m) => m.role === "user").map((m) => m.content),
+              }).map((s) => (
+                <button
+                  key={s}
+                  onClick={() => void send(s)}
+                  className="max-w-full rounded-full border border-border/60 bg-secondary/60 px-3 py-1.5 text-left text-xs transition-colors hover:border-primary/50 hover:bg-secondary"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div ref={endRef} />
       </div>
 
