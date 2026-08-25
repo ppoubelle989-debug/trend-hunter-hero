@@ -28,6 +28,7 @@ import {
   ArrowUpRight,
   ShieldAlert,
   Settings,
+  History,
 } from "lucide-react";
 
 import { AlertDetailDialog } from "@/components/alert-detail";
@@ -43,6 +44,7 @@ import { generateHooks } from "@/lib/hook-generator";
 import { detectAlerts, loadAlerts, clearAlerts, type Alert } from "@/lib/alerts";
 import { recordSnapshot } from "@/lib/snapshots";
 import { saveLastReport } from "@/lib/last-report";
+import { takePendingAnalysis } from "@/lib/pending-open";
 import { VideoPreview } from "@/components/video-preview";
 import { DataQualityPanel } from "@/components/data-quality";
 import {
@@ -440,6 +442,15 @@ function Index() {
     setUrl(entry.url);
   };
 
+  useEffect(() => {
+    const id = takePendingAnalysis();
+    if (!id) return;
+    const entry = loadAnalyses().find((a) => a.id === id);
+    if (entry) openSaved(entry);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+
   const run = async (value: string) => {
     if (!value.trim() || loading) return;
     setLoading(true);
@@ -576,6 +587,12 @@ function Index() {
             className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
           >
             <Sparkles className="size-3.5" /> Assistant IA
+          </Link>
+          <Link
+            to="/historique"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-primary"
+          >
+            <History className="size-3.5" /> Historique des analyses
           </Link>
           <Link
             to="/parametres"

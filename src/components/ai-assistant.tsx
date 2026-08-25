@@ -125,20 +125,6 @@ export function AiAssistant({ report }: { report: Report | null }) {
 
 
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
-        {messages.length === 0 && (
-          <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">Suggestions rapides :</p>
-            {SUGGESTIONS.map((s) => (
-              <button
-                key={s}
-                onClick={() => void send(s)}
-                className="block w-full rounded-lg bg-secondary/60 px-3 py-2 text-left text-sm transition-colors hover:bg-secondary"
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        )}
         {messages.map((m, i) => (
           <div
             key={i}
@@ -156,6 +142,29 @@ export function AiAssistant({ report }: { report: Report | null }) {
         {loading && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Loader2 className="h-3.5 w-3.5 animate-spin" /> Génération en cours…
+          </div>
+        )}
+        {!loading && (messages.length === 0 || messages.at(-1)?.role === "assistant") && (
+          <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">
+              {messages.length === 0 ? "Suggestions rapides :" : "Pour continuer :"}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {nextSuggestions({
+                lastUser: [...messages].reverse().find((m) => m.role === "user")?.content,
+                lastAssistant: [...messages].reverse().find((m) => m.role === "assistant")?.content,
+                report,
+                asked: messages.filter((m) => m.role === "user").map((m) => m.content),
+              }).map((s) => (
+                <button
+                  key={s}
+                  onClick={() => void send(s)}
+                  className="max-w-full rounded-full border border-border/60 bg-secondary/60 px-3 py-1.5 text-left text-xs transition-colors hover:border-primary/50 hover:bg-secondary"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         <div ref={endRef} />

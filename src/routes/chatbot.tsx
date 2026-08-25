@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAssistant } from "@/lib/use-assistant";
 import { loadLastReport } from "@/lib/last-report";
+import { nextSuggestions } from "@/lib/suggestions";
 import type { Report } from "@/lib/report";
 
 export const Route = createFileRoute("/chatbot")({
@@ -29,12 +30,6 @@ export const Route = createFileRoute("/chatbot")({
   component: ChatbotPage,
 });
 
-const SUGGESTIONS = [
-  "📈 Analyse mes stats",
-  "🔥 Ma vidéo peut encore percer ?",
-  "💡 Donne-moi une idée de vidéo",
-  "🎯 Quels hashtags utiliser ?",
-];
 
 function ChatbotPage() {
   const [report, setReport] = useState<Report | null>(null);
@@ -58,6 +53,13 @@ function ChatbotPage() {
   useEffect(() => {
     if (!loading) inputRef.current?.focus();
   }, [loading]);
+
+  const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content;
+  const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant")?.content;
+  const asked = messages.filter((m) => m.role === "user").map((m) => m.content);
+  const suggestions = nextSuggestions({ lastUser, lastAssistant, report, asked });
+  const showSuggestions = !loading && (messages.length === 0 || messages.at(-1)?.role === "assistant");
+
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-8">
@@ -95,20 +97,6 @@ function ChatbotPage() {
         </div>
 
         <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-          {messages.length === 0 && (
-            <div className="space-y-2">
-              <p className="text-xs text-muted-foreground">Suggestions rapides :</p>
-              {SUGGESTIONS.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => void send(s)}
-                  className="block w-full rounded-lg bg-secondary/60 px-3 py-2 text-left text-sm transition-colors hover:bg-secondary"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
           {messages.map((m, i) => (
             <div
               key={i}
@@ -126,6 +114,24 @@ function ChatbotPage() {
           {loading && (
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Génération en cours…
+            </div>
+          )}
+          {showSuggestions && (
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">
+                {messages.length === 0 ? "Suggestions rapides :" : "Pour continuer :"}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {suggestions.map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => void send(s)}
+                    className="max-w-full rounded-full border border-border/60 bg-secondary/60 px-3 py-1.5 text-left text-xs transition-colors hover:border-primary/50 hover:bg-secondary"
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           <div ref={endRef} />
