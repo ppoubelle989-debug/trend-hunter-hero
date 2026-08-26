@@ -116,10 +116,10 @@ const GENERIC: Suggestion[] = [
  * réponse, le rapport TikTok chargé et l'historique déjà posé.
  */
 export function nextSuggestions(opts: {
-  lastUser?: string;
-  lastAssistant?: string;
-  report?: Report | null;
-  asked?: string[];
+  lastUser?: string | undefined;
+  lastAssistant?: string | undefined;
+  report?: Report | null | undefined;
+  asked?: string[] | undefined;
 }): Suggestion[] {
   const { lastUser = "", lastAssistant = "", report = null, asked = [] } = opts;
   if (!lastUser && !lastAssistant) return START;

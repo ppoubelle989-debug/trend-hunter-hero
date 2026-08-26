@@ -6,16 +6,10 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { askAssistant } from "@/lib/chat.functions";
+import { nextSuggestions } from "@/lib/suggestions";
 import type { Report } from "@/lib/report";
 
 type Msg = { role: "user" | "assistant"; content: string; error?: boolean };
-
-const SUGGESTIONS = [
-  "📈 Analyse mes stats",
-  "🔥 Ma vidéo peut encore percer ?",
-  "💡 Donne-moi une idée de vidéo",
-  "🤖 Pose une question",
-];
 
 function buildContext(report: Report | null) {
   if (!report) return undefined;
