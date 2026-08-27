@@ -138,10 +138,17 @@ export function nextSuggestions(opts: {
   if (report) {
     const pseudo = report.author?.uniqueId;
     if (pseudo) push(`👤 Que changer sur le compte @${pseudo} ?`);
-    if (report.video) push("🎬 Analyse en détail la vidéo chargée");
+    if (report.video) {
+      push("🎬 Pourquoi cette vidéo fonctionne ?");
+      push("📊 Quel facteur a le plus joué ?");
+      push("🚀 Comment reproduire ce résultat ?");
+      push("⚠️ Qu'est-ce qui a freiné cette vidéo ?");
+      push("🆚 Compare-la à mes autres vidéos");
+    }
     if (report.recent?.length) push("🏆 Quelle est ma meilleure vidéo et pourquoi ?");
     if (report.niche?.name) push(`🎯 Comment progresser dans la niche ${report.niche.name} ?`);
   }
+
 
   GENERIC.forEach(push);
 
