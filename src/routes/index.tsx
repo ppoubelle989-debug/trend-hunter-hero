@@ -46,6 +46,8 @@ import { recordSnapshot } from "@/lib/snapshots";
 import { saveLastReport } from "@/lib/last-report";
 import { takePendingAnalysis } from "@/lib/pending-open";
 import { VideoPreview } from "@/components/video-preview";
+import { WhyItWorksSection } from "@/components/why-it-works";
+
 import { DataQualityPanel } from "@/components/data-quality";
 import {
   clearAnalyses,
@@ -868,6 +870,10 @@ function Index() {
               </div>
             </section>
           )}
+
+          <WhyItWorksSection report={report} />
+
+
 
           {report.recent && report.recent.length > 0 && (
             <section className="surface-card surface-card-hover p-5 sm:p-6">
