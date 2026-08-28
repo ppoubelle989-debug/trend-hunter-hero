@@ -3,6 +3,14 @@ import { ExternalLink, Maximize2, Play, Video as VideoIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button";
 import type { Report } from "@/lib/report";
+import {
+  NO_TIME as NO_TIME_VALUE,
+  PUBLISH_TZ,
+  hasPublishTime,
+  publishDate,
+  publishTime,
+  publishedAgo,
+} from "@/lib/publish-time";
 
 type Clip = {
   id: string;
@@ -17,6 +25,7 @@ type Clip = {
   engagement: number;
   score: number;
   duration: number | null;
+  createTime: number;
 };
 
 const NA = "Non disponible";
@@ -58,6 +67,7 @@ function toClips(report: Report | null): Clip[] {
         engagement: v.engagement,
         score: v.score,
         duration: v.duration || null,
+        createTime: v.createTime ?? 0,
       },
     ];
   }
@@ -74,6 +84,7 @@ function toClips(report: Report | null): Clip[] {
     engagement: r.engagement,
     score: r.score,
     duration: null,
+    createTime: r.createTime ?? 0,
   }));
 }
 
@@ -160,6 +171,9 @@ export function VideoPreview({ report }: { report: Report | null }) {
           {clip ? (
             <>
               <p className="line-clamp-3 text-sm">{clip.desc || "Description non disponible"}</p>
+              {hasPublishTime(clip.createTime) && (
+                <p className="text-xs text-muted-foreground">{publishedAgo(clip.createTime)}</p>
+              )}
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {[
                   ["Vues", fmtNum(clip.views)],
@@ -167,7 +181,17 @@ export function VideoPreview({ report }: { report: Report | null }) {
                   ["Commentaires", fmtNum(clip.comments)],
                   ["Partages", fmtNum(clip.shares)],
                   ["Durée", fmtDuration(clip.duration)],
-                  ["Publiée le", fmtDate(clip.publishedAt)],
+                  [
+                    "Date de publication",
+                    hasPublishTime(clip.createTime)
+                      ? publishDate(clip.createTime)
+                      : fmtDate(clip.publishedAt),
+                  ],
+                  ["🕐 Heure de publication", publishTime(clip.createTime)],
+                  [
+                    "Fuseau horaire",
+                    hasPublishTime(clip.createTime) ? PUBLISH_TZ : NO_TIME_VALUE,
+                  ],
                   [
                     "Engagement",
                     Number.isFinite(clip.engagement) ? `${clip.engagement.toFixed(2)} %` : NA,
