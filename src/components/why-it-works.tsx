@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Sparkles } from "lucide-react";
 
 import { buildWhyItWorks, type Factor } from "@/lib/why-it-works";
@@ -18,7 +19,7 @@ const LABEL: Record<Factor["status"], string> = {
 };
 
 export function WhyItWorksSection({ report }: { report: Report | null }) {
-  const data = buildWhyItWorks(report);
+  const data = useMemo(() => buildWhyItWorks(report), [report]);
   if (!data.available) return null;
 
   return (
