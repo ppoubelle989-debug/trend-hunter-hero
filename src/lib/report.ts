@@ -658,6 +658,7 @@ export function buildReport(scraped: Scraped): Report {
       music: scraped.music,
       duration: scraped.duration,
       publishedAt: entry.date,
+      createTime: scraped.createTime ?? 0,
       hashtags: scraped.hashtags,
       views: scraped.views,
       likes: scraped.likes,
