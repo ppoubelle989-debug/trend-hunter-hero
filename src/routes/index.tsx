@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import {
   BadgeCheck,
   Flame,
@@ -32,7 +32,9 @@ import {
 } from "lucide-react";
 
 import { AlertDetailDialog } from "@/components/alert-detail";
-import { AiAssistant } from "@/components/ai-assistant";
+const AiAssistant = lazy(() =>
+  import("@/components/ai-assistant").then((m) => ({ default: m.AiAssistant })),
+);
 import { AlertEvidenceList } from "@/components/alert-evidence";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -380,7 +382,7 @@ function Index() {
   const [fromCache, setFromCache] = useState(false);
   const [saved, setSaved] = useState<SavedAnalysis[]>([]);
   const lastUrl = useRef<string>("");
-  const rawRows = report ? rawRowsOf(report) : [];
+  const rawRows = useMemo(() => (report ? rawRowsOf(report) : []), [report]);
 
 
   useEffect(() => {
@@ -526,8 +528,8 @@ function Index() {
   useEffect(() => {
     if (!auto || !report) return;
     const id = setInterval(() => {
-      if (document.visibilityState === "visible") void refresh();
-    }, 60000);
+      if (document.visibilityState === "visible" && document.hasFocus()) void refresh();
+    }, 120000);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auto, report]);
@@ -1499,7 +1501,9 @@ function Index() {
           </div>
         </div>
       )}
-      <AiAssistant report={report} />
+      <Suspense fallback={null}>
+        <AiAssistant report={report} />
+      </Suspense>
     </main>
   );
 
