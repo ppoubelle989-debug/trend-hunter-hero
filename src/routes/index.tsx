@@ -43,6 +43,14 @@ import type { Report } from "@/lib/report";
 import { generateHooks } from "@/lib/hook-generator";
 import { detectAlerts, loadAlerts, clearAlerts, type Alert } from "@/lib/alerts";
 import { recordSnapshot } from "@/lib/snapshots";
+import {
+  NO_TIME,
+  PUBLISH_TZ,
+  hasPublishTime,
+  publishDate,
+  publishTime,
+  publishedAgo,
+} from "@/lib/publish-time";
 import { saveLastReport } from "@/lib/last-report";
 import { takePendingAnalysis } from "@/lib/pending-open";
 import { VideoPreview } from "@/components/video-preview";
@@ -167,6 +175,7 @@ type RawRow = {
   likes: number;
   engagement: number;
   publishedAt: string;
+  createTime: number;
   enriched: boolean;
 };
 
@@ -180,6 +189,7 @@ function rawRowsOf(report: Report): RawRow[] {
       likes: r.likes,
       engagement: r.engagement,
       publishedAt: r.publishedAt,
+      createTime: r.createTime ?? 0,
       enriched: r.enriched,
     }));
   if (report.video)
@@ -192,6 +202,7 @@ function rawRowsOf(report: Report): RawRow[] {
         likes: report.video.likes,
         engagement: report.video.engagement,
         publishedAt: report.video.publishedAt,
+        createTime: report.video.createTime ?? 0,
         enriched: true,
       },
     ];
@@ -809,8 +820,28 @@ function Index() {
                       <h2 className="font-semibold">Score de percée</h2>
                       <p className="mt-1 max-w-xl text-sm text-muted-foreground">{v.desc}</p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        Publiée le {v.publishedAt} · {v.duration}s · son : {v.music || "—"}
+                        {v.duration}s · son : {v.music || "—"}
                       </p>
+                      <div className="mt-2 space-y-0.5 text-xs text-muted-foreground">
+                        <p>
+                          Date de publication :{" "}
+                          <span className="text-foreground">
+                            {hasPublishTime(v.createTime) ? publishDate(v.createTime) : v.publishedAt || NO_TIME}
+                          </span>
+                        </p>
+                        <p>
+                          🕐 Heure de publication :{" "}
+                          <span className="text-foreground">{publishTime(v.createTime)}</span>
+                        </p>
+                        {hasPublishTime(v.createTime) && (
+                          <>
+                            <p>
+                              Fuseau horaire : <span className="text-foreground">{PUBLISH_TZ}</span>
+                            </p>
+                            <p>{publishedAgo(v.createTime)}</p>
+                          </>
+                        )}
+                      </div>
                     </div>
                     <div className="text-right">
                       <div className={`text-4xl font-bold ${scoreTone(v.score)}`}>{v.score}</div>
@@ -946,17 +977,14 @@ function Index() {
                           <StatPill icon={<MessageCircle className="size-3" />} value={fmt(r.comments)} />
                           <StatPill icon={<Send className="size-3" />} value={fmt(r.shares)} />
                           <StatPill icon={<Bookmark className="size-3" />} value={fmt(r.saves)} />
-                          {r.createTime > 0 && (
-                            <StatPill
-                              icon={<Calendar className="size-3" />}
-                              value={new Date(r.createTime * 1000).toLocaleDateString("fr-FR", {
-                                day: "numeric",
-                                month: "short",
-                                year: "numeric",
-                                timeZone: "Europe/Paris",
-                              })}
-                            />
-                          )}
+                          <StatPill
+                            icon={<Calendar className="size-3" />}
+                            value={
+                              hasPublishTime(r.createTime)
+                                ? `${publishDate(r.createTime)} · ${publishTime(r.createTime)}`
+                                : `🕐 ${NO_TIME}`
+                            }
+                          />
                         </div>
                       )}
                     </div>
@@ -1263,7 +1291,11 @@ function Index() {
                           {r.enriched ? r.likes.toLocaleString("fr-FR") : "—"}
                         </td>
                         <td className="py-2 pr-3 tabular-nums">{r.enriched ? `${r.engagement}%` : "—"}</td>
-                        <td className="py-2 pr-3 text-muted-foreground">{r.publishedAt || "—"}</td>
+                        <td className="py-2 pr-3 text-muted-foreground">
+                          {hasPublishTime(r.createTime)
+                            ? `${publishDate(r.createTime)} · ${publishTime(r.createTime)}`
+                            : r.publishedAt || "—"}
+                        </td>
                         <td className="py-2 text-muted-foreground">{fmtDateTime(report.fetchedAt)}</td>
                       </tr>
                     ))}
