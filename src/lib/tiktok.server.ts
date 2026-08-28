@@ -75,9 +75,18 @@ export function normalizeTikTokUrl(input: string): { url: string; kind: "video" 
   return { url: u.toString(), kind: isVideo ? "video" : "profile" };
 }
 
+/** Cache mémoire très court : évite de re-télécharger les mêmes pages
+ *  pendant une même analyse / une actualisation rapprochée. */
+const HTML_TTL_MS = 30_000;
+const htmlCache = new Map<string, { at: number; html: string }>();
+
 async function fetchHtml(url: string): Promise<string> {
+  const hit = htmlCache.get(url);
+  if (hit && Date.now() - hit.at < HTML_TTL_MS) return hit.html;
+
   const res = await fetch(url, {
     redirect: "follow",
+    signal: AbortSignal.timeout(9000),
     headers: {
       "User-Agent": UA,
       Accept: "text/html,application/xhtml+xml",
@@ -91,7 +100,10 @@ async function fetchHtml(url: string): Promise<string> {
         : `TikTok a refusé la requête (${res.status}). Réessaie dans un instant.`,
     );
   }
-  return res.text();
+  const html = await res.text();
+  if (htmlCache.size > 60) htmlCache.clear();
+  htmlCache.set(url, { at: Date.now(), html });
+  return html;
 }
 
 function tagsFromText(text: string): string[] {
