@@ -167,6 +167,7 @@ type RawRow = {
   likes: number;
   engagement: number;
   publishedAt: string;
+  createTime: number;
   enriched: boolean;
 };
 
@@ -180,6 +181,7 @@ function rawRowsOf(report: Report): RawRow[] {
       likes: r.likes,
       engagement: r.engagement,
       publishedAt: r.publishedAt,
+      createTime: r.createTime ?? 0,
       enriched: r.enriched,
     }));
   if (report.video)
@@ -192,6 +194,7 @@ function rawRowsOf(report: Report): RawRow[] {
         likes: report.video.likes,
         engagement: report.video.engagement,
         publishedAt: report.video.publishedAt,
+        createTime: report.video.createTime ?? 0,
         enriched: true,
       },
     ];
