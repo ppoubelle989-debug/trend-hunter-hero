@@ -97,6 +97,7 @@ export type Report = {
     music: string;
     duration: number;
     publishedAt: string;
+    createTime: number;
     hashtags: string[];
     views: number;
     likes: number;
