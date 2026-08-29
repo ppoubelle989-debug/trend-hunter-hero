@@ -695,13 +695,15 @@ function Index() {
 
       {report && (
         <div className="rise-in mt-12 space-y-6 text-left">
-          <DataQualityPanel
-            report={report}
-            refreshing={refreshing}
-            refreshError={refreshError}
-            fromCache={fromCache}
-            onRefresh={() => void refresh()}
-          />
+          <Suspense fallback={<div className="surface-card h-24 animate-pulse" />}>
+            <DataQualityPanel
+              report={report}
+              refreshing={refreshing}
+              refreshError={refreshError}
+              fromCache={fromCache}
+              onRefresh={() => void refresh()}
+            />
+          </Suspense>
 
 
           <section className="surface-card flex flex-wrap items-center gap-3 p-4 text-sm">
