@@ -58,9 +58,12 @@ import {
 import { saveLastReport } from "@/lib/last-report";
 import { takePendingAnalysis } from "@/lib/pending-open";
 import { VideoPreview } from "@/components/video-preview";
-import { WhyItWorksSection } from "@/components/why-it-works";
-
-import { DataQualityPanel } from "@/components/data-quality";
+const WhyItWorksSection = lazy(() =>
+  import("@/components/why-it-works").then((m) => ({ default: m.WhyItWorksSection })),
+);
+const DataQualityPanel = lazy(() =>
+  import("@/components/data-quality").then((m) => ({ default: m.DataQualityPanel })),
+);
 import {
   clearAnalyses,
   loadAnalyses,
