@@ -911,7 +911,9 @@ function Index() {
             </section>
           )}
 
-          <WhyItWorksSection report={report} />
+          <Suspense fallback={<div className="surface-card h-32 animate-pulse" />}>
+            <WhyItWorksSection report={report} />
+          </Suspense>
 
 
 
