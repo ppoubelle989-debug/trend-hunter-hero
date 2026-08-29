@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AlertesRouteImport } from './routes/alertes'
 import { Route as ChatbotRouteImport } from './routes/chatbot'
+import { Route as ComparerRouteImport } from './routes/comparer'
 import { Route as EvolutionRouteImport } from './routes/evolution'
 import { Route as HistoriqueRouteImport } from './routes/historique'
 import { Route as McpRouteImport } from './routes/mcp'
@@ -34,6 +35,11 @@ const AlertesRoute = AlertesRouteImport.update({
 const ChatbotRoute = ChatbotRouteImport.update({
   id: '/chatbot',
   path: '/chatbot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComparerRoute = ComparerRouteImport.update({
+  id: '/comparer',
+  path: '/comparer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EvolutionRoute = EvolutionRouteImport.update({
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/alertes': typeof AlertesRoute
   '/chatbot': typeof ChatbotRoute
+  '/comparer': typeof ComparerRoute
   '/evolution': typeof EvolutionRoute
   '/historique': typeof HistoriqueRoute
   '/mcp': typeof McpRoute
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/alertes': typeof AlertesRoute
   '/chatbot': typeof ChatbotRoute
+  '/comparer': typeof ComparerRoute
   '/evolution': typeof EvolutionRoute
   '/historique': typeof HistoriqueRoute
   '/mcp': typeof McpRoute
@@ -111,6 +119,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/alertes': typeof AlertesRoute
   '/chatbot': typeof ChatbotRoute
+  '/comparer': typeof ComparerRoute
   '/evolution': typeof EvolutionRoute
   '/historique': typeof HistoriqueRoute
   '/mcp': typeof McpRoute
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
     | '/'
     | '/alertes'
     | '/chatbot'
+    | '/comparer'
     | '/evolution'
     | '/historique'
     | '/mcp'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/'
     | '/alertes'
     | '/chatbot'
+    | '/comparer'
     | '/evolution'
     | '/historique'
     | '/mcp'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/'
     | '/alertes'
     | '/chatbot'
+    | '/comparer'
     | '/evolution'
     | '/historique'
     | '/mcp'
@@ -166,6 +178,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AlertesRoute: typeof AlertesRoute
   ChatbotRoute: typeof ChatbotRoute
+  ComparerRoute: typeof ComparerRoute
   EvolutionRoute: typeof EvolutionRoute
   HistoriqueRoute: typeof HistoriqueRoute
   McpRoute: typeof McpRoute
@@ -197,6 +210,13 @@ declare module '@tanstack/react-router' {
       path: '/chatbot'
       fullPath: '/chatbot'
       preLoaderRoute: typeof ChatbotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comparer': {
+      id: '/comparer'
+      path: '/comparer'
+      fullPath: '/comparer'
+      preLoaderRoute: typeof ComparerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/evolution': {
@@ -262,6 +282,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AlertesRoute: AlertesRoute,
   ChatbotRoute: ChatbotRoute,
+  ComparerRoute: ComparerRoute,
   EvolutionRoute: EvolutionRoute,
   HistoriqueRoute: HistoriqueRoute,
   McpRoute: McpRoute,
