@@ -31,7 +31,9 @@ import {
   History,
 } from "lucide-react";
 
-import { AlertDetailDialog } from "@/components/alert-detail";
+const AlertDetailDialog = lazy(() =>
+  import("@/components/alert-detail").then((m) => ({ default: m.AlertDetailDialog })),
+);
 const AiAssistant = lazy(() =>
   import("@/components/ai-assistant").then((m) => ({ default: m.AiAssistant })),
 );
@@ -56,9 +58,12 @@ import {
 import { saveLastReport } from "@/lib/last-report";
 import { takePendingAnalysis } from "@/lib/pending-open";
 import { VideoPreview } from "@/components/video-preview";
-import { WhyItWorksSection } from "@/components/why-it-works";
-
-import { DataQualityPanel } from "@/components/data-quality";
+const WhyItWorksSection = lazy(() =>
+  import("@/components/why-it-works").then((m) => ({ default: m.WhyItWorksSection })),
+);
+const DataQualityPanel = lazy(() =>
+  import("@/components/data-quality").then((m) => ({ default: m.DataQualityPanel })),
+);
 import {
   clearAnalyses,
   loadAnalyses,
@@ -690,13 +695,15 @@ function Index() {
 
       {report && (
         <div className="rise-in mt-12 space-y-6 text-left">
-          <DataQualityPanel
-            report={report}
-            refreshing={refreshing}
-            refreshError={refreshError}
-            fromCache={fromCache}
-            onRefresh={() => void refresh()}
-          />
+          <Suspense fallback={<div className="surface-card h-24 animate-pulse" />}>
+            <DataQualityPanel
+              report={report}
+              refreshing={refreshing}
+              refreshError={refreshError}
+              fromCache={fromCache}
+              onRefresh={() => void refresh()}
+            />
+          </Suspense>
 
 
           <section className="surface-card flex flex-wrap items-center gap-3 p-4 text-sm">
@@ -904,7 +911,9 @@ function Index() {
             </section>
           )}
 
-          <WhyItWorksSection report={report} />
+          <Suspense fallback={<div className="surface-card h-32 animate-pulse" />}>
+            <WhyItWorksSection report={report} />
+          </Suspense>
 
 
 
@@ -1589,7 +1598,9 @@ function AlertsPanel({
                       ))}
                     </ul>
                     <AlertEvidenceList evidence={a.evidence} tags={a.triggerTags} />
-                    <AlertDetailDialog alert={a} />
+                    <Suspense fallback={null}>
+                      <AlertDetailDialog alert={a} />
+                    </Suspense>
                     <p className="mt-2 text-[11px] text-muted-foreground/70">
                       {new Date(a.at).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}
                     </p>

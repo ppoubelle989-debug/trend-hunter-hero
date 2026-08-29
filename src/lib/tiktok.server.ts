@@ -77,13 +77,25 @@ export function normalizeTikTokUrl(input: string): { url: string; kind: "video" 
 
 /** Cache mémoire très court : évite de re-télécharger les mêmes pages
  *  pendant une même analyse / une actualisation rapprochée. */
-const HTML_TTL_MS = 30_000;
+const HTML_TTL_MS = 90_000;
 const htmlCache = new Map<string, { at: number; html: string }>();
+/** Requêtes identiques déjà en cours : on partage la même promesse
+ *  au lieu de retélécharger la page en parallèle. */
+const inFlight = new Map<string, Promise<string>>();
 
 async function fetchHtml(url: string): Promise<string> {
   const hit = htmlCache.get(url);
   if (hit && Date.now() - hit.at < HTML_TTL_MS) return hit.html;
 
+  const pending = inFlight.get(url);
+  if (pending) return pending;
+
+  const task = fetchHtmlUncached(url).finally(() => inFlight.delete(url));
+  inFlight.set(url, task);
+  return task;
+}
+
+async function fetchHtmlUncached(url: string): Promise<string> {
   const res = await fetch(url, {
     redirect: "follow",
     signal: AbortSignal.timeout(9000),
