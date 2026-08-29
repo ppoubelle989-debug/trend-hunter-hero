@@ -31,7 +31,9 @@ import {
   History,
 } from "lucide-react";
 
-import { AlertDetailDialog } from "@/components/alert-detail";
+const AlertDetailDialog = lazy(() =>
+  import("@/components/alert-detail").then((m) => ({ default: m.AlertDetailDialog })),
+);
 const AiAssistant = lazy(() =>
   import("@/components/ai-assistant").then((m) => ({ default: m.AiAssistant })),
 );
