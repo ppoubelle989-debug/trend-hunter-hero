@@ -71,6 +71,7 @@ function groupByAccount(items: SavedAnalysis[]): AccountGroup[] {
       (x, y) => new Date(y.analyzedAt).getTime() - new Date(x.analyzedAt).getTime(),
     );
     const last = sorted[0];
+    if (!last) continue;
     const prev = sorted[1];
     const a = last.report.author;
     const p = prev?.report.author;
