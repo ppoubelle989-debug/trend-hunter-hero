@@ -169,8 +169,81 @@ function HistoriquePage() {
           : `${items.length} analyse${items.length > 1 ? "s" : ""} stockée${items.length > 1 ? "s" : ""} sur cet appareil — uniquement des données réellement récupérées.`}
       </p>
 
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-        {items.map((a) => (
+      {groups.length > 0 && (
+        <section className="mt-6">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <Users className="size-4 text-primary" /> Comptes analysés ({groups.length})
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Évolution mesurée entre les deux dernières analyses enregistrées de chaque compte.
+          </p>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            {groups.map((g) => (
+              <li key={g.handle} className="surface-card p-4">
+                <div className="flex items-center gap-3">
+                  {g.avatar ? (
+                    <img
+                      src={g.avatar}
+                      alt={`Avatar de @${g.handle}`}
+                      className="size-10 shrink-0 rounded-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <div className="size-10 shrink-0 rounded-full bg-secondary/60" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{g.nickname || `@${g.handle}`}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      @{g.handle} · {g.count} analyse{g.count > 1 ? "s" : ""} · {fmt(g.lastAt)}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                  {[
+                    ["Abonnés", g.followers, g.followersDelta],
+                    ["J'aime", g.hearts, g.heartsDelta],
+                    ["Vidéos", g.videos, g.videosDelta],
+                  ].map(([label, value, d]) => (
+                    <div key={label as string} className="rounded-lg bg-secondary/40 p-2">
+                      <p className="text-[10px] text-muted-foreground">{label as string}</p>
+                      <p className="text-sm font-semibold">{nf(value as number | null)}</p>
+                      <DeltaBadge value={d as number | null} />
+                    </div>
+                  ))}
+                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="mt-3 w-full"
+                  onClick={() => setQuery(g.handle)}
+                >
+                  Voir ses analyses
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {items.length > 0 && (
+        <div className="mt-6 flex items-center gap-2">
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filtrer par compte (@pseudo)"
+            className="h-9"
+          />
+          {query && (
+            <Button size="sm" variant="ghost" onClick={() => setQuery("")}>
+              Effacer
+            </Button>
+          )}
+        </div>
+      )}
+
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        {filtered.map((a) => (
           <li key={a.id} className="surface-card overflow-hidden p-4">
             <div className="flex gap-3">
               {a.cover ? (
