@@ -42,14 +42,89 @@ function engagement(a: SavedAnalysis) {
   return `${(((a.likes + a.comments + a.shares) / a.views) * 100).toFixed(2)} %`;
 }
 
+type AccountGroup = {
+  handle: string;
+  nickname: string;
+  avatar: string;
+  count: number;
+  lastAt: string;
+  followers: number | null;
+  followersDelta: number | null;
+  hearts: number | null;
+  heartsDelta: number | null;
+  videos: number | null;
+  videosDelta: number | null;
+};
+
+function groupByAccount(items: SavedAnalysis[]): AccountGroup[] {
+  const map = new Map<string, SavedAnalysis[]>();
+  for (const a of items) {
+    if (!a.handle) continue;
+    const list = map.get(a.handle) ?? [];
+    list.push(a);
+    map.set(a.handle, list);
+  }
+  const groups: AccountGroup[] = [];
+  for (const [handle, list] of map) {
+    const sorted = [...list].sort(
+      (x, y) => new Date(y.analyzedAt).getTime() - new Date(x.analyzedAt).getTime(),
+    );
+    const last = sorted[0];
+    const prev = sorted[1];
+    const a = last.report.author;
+    const p = prev?.report.author;
+    const delta = (now?: number, before?: number) =>
+      typeof now === "number" && typeof before === "number" ? now - before : null;
+    groups.push({
+      handle,
+      nickname: last.nickname,
+      avatar: a?.avatar ?? "",
+      count: sorted.length,
+      lastAt: last.analyzedAt,
+      followers: typeof a?.followers === "number" ? a.followers : null,
+      followersDelta: delta(a?.followers, p?.followers),
+      hearts: typeof a?.hearts === "number" ? a.hearts : null,
+      heartsDelta: delta(a?.hearts, p?.hearts),
+      videos: typeof a?.videoCount === "number" ? a.videoCount : null,
+      videosDelta: delta(a?.videoCount, p?.videoCount),
+    });
+  }
+  return groups.sort((x, y) => new Date(y.lastAt).getTime() - new Date(x.lastAt).getTime());
+}
+
+function DeltaBadge({ value }: { value: number | null }) {
+  if (value === null) return <span className="text-[10px] text-muted-foreground">1re analyse</span>;
+  if (value === 0) return <span className="text-[10px] text-muted-foreground">stable</span>;
+  const up = value > 0;
+  return (
+    <span
+      className={`text-[10px] font-semibold ${up ? "text-emerald-500" : "text-destructive"}`}
+    >
+      {up ? "+" : "−"}
+      {Math.abs(value).toLocaleString("fr-FR")}
+    </span>
+  );
+}
+
 function HistoriquePage() {
   const [items, setItems] = useState<SavedAnalysis[]>([]);
   const [confirm, setConfirm] = useState(false);
+  const [query, setQuery] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
     setItems(loadAnalyses());
   }, []);
+
+  const groups = useMemo(() => groupByAccount(items), [items]);
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase().replace(/^@/, "");
+    if (!q) return items;
+    return items.filter(
+      (a) =>
+        a.handle.toLowerCase().includes(q) || (a.nickname ?? "").toLowerCase().includes(q),
+    );
+  }, [items, query]);
 
   const open = (a: SavedAnalysis) => {
     setPendingAnalysis(a.id);
