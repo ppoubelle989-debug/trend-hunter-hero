@@ -29,6 +29,7 @@ import {
   ShieldAlert,
   Settings,
   History,
+  Swords,
 } from "lucide-react";
 
 const AlertDetailDialog = lazy(() =>
