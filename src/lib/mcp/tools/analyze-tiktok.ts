@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { scrapeTikTok } from "@/lib/tiktok.server";
 import { buildReport } from "@/lib/report";
+import { enforceRateLimit } from "../rate-limit";
 
 export default defineTool({
   name: "analyze_tiktok",
@@ -17,7 +18,8 @@ export default defineTool({
       .describe("URL TikTok publique ou nom d'utilisateur (ex: @pseudo)."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
-  handler: async ({ url }) => {
+  handler: async ({ url }, ctx) => {
+    enforceRateLimit(ctx);
     let report;
     try {
       report = buildReport(await scrapeTikTok(url));
