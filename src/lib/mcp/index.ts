@@ -3,6 +3,10 @@ import { auth, defineMcp } from "@lovable.dev/mcp-js";
 import analyzeTikTokTool from "./tools/analyze-tiktok";
 import generateHooksTool from "./tools/generate-hooks";
 
+// L'issuer OAuth doit pointer sur l'hôte direct : l'URL runtime est réécrite
+// vers un proxy lors de la publication, ce que la vérification RFC 8414 refuse.
+const projectRef = import.meta.env['VITE_SUPABASE_PROJECT_ID'] ?? "project-ref-unset";
+
 export default defineMcp({
   name: "tiktok-trend-spotter",
   title: "TikTok Trend Spotter",
