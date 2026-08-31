@@ -25,7 +25,16 @@ export function AlertEvidenceList({
                 src={e.cover}
                 alt={e.desc ? e.desc.slice(0, 60) : "Miniature de la vidéo TikTok"}
                 loading="lazy"
-                className="h-16 w-10 shrink-0 rounded-md object-cover"
+                referrerPolicy="no-referrer"
+                onError={(ev) => {
+                  const img = ev.currentTarget;
+                  img.style.display = "none";
+                  img.insertAdjacentHTML(
+                    "afterend",
+                    '<div class="h-16 w-10 shrink-0 rounded-md bg-secondary"></div>',
+                  );
+                }}
+                className="h-16 w-10 shrink-0 rounded-md bg-secondary object-cover"
               />
             ) : (
               <div className="h-16 w-10 shrink-0 rounded-md bg-secondary" />
