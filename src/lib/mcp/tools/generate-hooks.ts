@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { scrapeTikTok } from "@/lib/tiktok.server";
 import { buildReport } from "@/lib/report";
+import { enforceRateLimit } from "../rate-limit";
 import { generateHooks } from "@/lib/hook-generator";
 
 export default defineTool({
@@ -15,7 +16,8 @@ export default defineTool({
     count: z.number().int().min(1).max(10).optional().describe("Nombre d'accroches (défaut 5)."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
-  handler: async ({ url, count }) => {
+  handler: async ({ url, count }, ctx) => {
+    enforceRateLimit(ctx);
     try {
       const report = buildReport(await scrapeTikTok(url));
       const hooks = generateHooks(report, count ?? 5);
