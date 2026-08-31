@@ -15,6 +15,7 @@ import { Route as ChatbotRouteImport } from './routes/chatbot'
 import { Route as ComparerRouteImport } from './routes/comparer'
 import { Route as EvolutionRouteImport } from './routes/evolution'
 import { Route as HistoriqueRouteImport } from './routes/historique'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -50,6 +51,11 @@ const EvolutionRoute = EvolutionRouteImport.update({
 const HistoriqueRoute = HistoriqueRouteImport.update({
   id: '/historique',
   path: '/historique',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/comparer': typeof ComparerRoute
   '/evolution': typeof EvolutionRoute
   '/historique': typeof HistoriqueRoute
+  '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/comparer': typeof ComparerRoute
   '/evolution': typeof EvolutionRoute
   '/historique': typeof HistoriqueRoute
+  '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/comparer': typeof ComparerRoute
   '/evolution': typeof EvolutionRoute
   '/historique': typeof HistoriqueRoute
+  '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
     | '/comparer'
     | '/evolution'
     | '/historique'
+    | '/login'
     | '/mcp'
     | '/parametres'
     | '/sitemap.xml'
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
     | '/comparer'
     | '/evolution'
     | '/historique'
+    | '/login'
     | '/mcp'
     | '/parametres'
     | '/sitemap.xml'
@@ -166,6 +177,7 @@ export interface FileRouteTypes {
     | '/comparer'
     | '/evolution'
     | '/historique'
+    | '/login'
     | '/mcp'
     | '/parametres'
     | '/sitemap.xml'
@@ -181,6 +193,7 @@ export interface RootRouteChildren {
   ComparerRoute: typeof ComparerRoute
   EvolutionRoute: typeof EvolutionRoute
   HistoriqueRoute: typeof HistoriqueRoute
+  LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
   ParametresRoute: typeof ParametresRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -231,6 +244,13 @@ declare module '@tanstack/react-router' {
       path: '/historique'
       fullPath: '/historique'
       preLoaderRoute: typeof HistoriqueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -285,6 +305,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComparerRoute: ComparerRoute,
   EvolutionRoute: EvolutionRoute,
   HistoriqueRoute: HistoriqueRoute,
+  LoginRoute: LoginRoute,
   McpRoute: McpRoute,
   ParametresRoute: ParametresRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
