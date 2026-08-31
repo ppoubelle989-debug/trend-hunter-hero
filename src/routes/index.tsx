@@ -59,6 +59,7 @@ import {
 import { saveLastReport } from "@/lib/last-report";
 import { takePendingAnalysis } from "@/lib/pending-open";
 import { VideoPreview } from "@/components/video-preview";
+import { AccountHistoryCard } from "@/components/account-history";
 const WhyItWorksSection = lazy(() =>
   import("@/components/why-it-works").then((m) => ({ default: m.WhyItWorksSection })),
 );
@@ -778,6 +779,9 @@ function Index() {
               </div>
             )}
           </section>
+
+          <AccountHistoryCard handle={report.author.uniqueId} stamp={report.fetchedAt} />
+
 
 
           <section className="surface-card flex items-start gap-4 p-5">
