@@ -1,4 +1,4 @@
-import { defineMcp } from "@lovable.dev/mcp-js";
+import { auth, defineMcp } from "@lovable.dev/mcp-js";
 
 import analyzeTikTokTool from "./tools/analyze-tiktok";
 import generateHooksTool from "./tools/generate-hooks";
