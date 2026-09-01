@@ -152,9 +152,10 @@ function ChatbotPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Écris ton message…"
+            aria-label="Message pour l'assistant IA"
           />
-          <Button type="submit" size="icon" disabled={!input.trim()}>
-            <Send className="h-4 w-4" />
+          <Button type="submit" size="icon" disabled={!input.trim()} aria-label="Envoyer le message">
+            <Send className="h-4 w-4" aria-hidden="true" />
           </Button>
         </form>
       </div>
