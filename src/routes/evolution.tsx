@@ -228,28 +228,33 @@ function Evolution() {
             </p>
           )}
 
-          <section className="mt-5 grid gap-4 sm:grid-cols-3">
-            <GrowthCard
-              icon={<Users className="size-4" />}
-              label="Abonnés"
-              value={last?.followers ?? 0}
-              d7={g7?.followers ?? null}
-              d30={g30?.followers ?? null}
-            />
-            <GrowthCard
-              icon={<Heart className="size-4" />}
-              label="J'aime"
-              value={last?.hearts ?? 0}
-              d7={g7?.hearts ?? null}
-              d30={g30?.hearts ?? null}
-            />
-            <GrowthCard
-              icon={<VideoIcon className="size-4" />}
-              label="Vidéos"
-              value={last?.videoCount ?? 0}
-              d7={g7?.videoCount ?? null}
-              d30={g30?.videoCount ?? null}
-            />
+          <section className="mt-5" aria-labelledby="growth-stats-title">
+            <h2 id="growth-stats-title" className="text-lg font-semibold">
+              Statistiques de croissance
+            </h2>
+            <div className="mt-3 grid gap-4 sm:grid-cols-3">
+              <GrowthCard
+                icon={<Users className="size-4" />}
+                label="Abonnés"
+                value={last?.followers ?? 0}
+                d7={g7?.followers ?? null}
+                d30={g30?.followers ?? null}
+              />
+              <GrowthCard
+                icon={<Heart className="size-4" />}
+                label="J'aime"
+                value={last?.hearts ?? 0}
+                d7={g7?.hearts ?? null}
+                d30={g30?.hearts ?? null}
+              />
+              <GrowthCard
+                icon={<VideoIcon className="size-4" />}
+                label="Vidéos"
+                value={last?.videoCount ?? 0}
+                d7={g7?.videoCount ?? null}
+                d30={g30?.videoCount ?? null}
+              />
+            </div>
           </section>
 
           {points.length < 2 ? (
@@ -258,15 +263,20 @@ function Evolution() {
               les courbes apparaîtront dès le deuxième jour.
             </p>
           ) : (
-            <section className="mt-6 grid gap-4">
+            <section className="mt-6 grid gap-4" aria-labelledby="charts-title">
+              <h2 id="charts-title" className="text-lg font-semibold">
+                Graphiques de performance
+              </h2>
               <Chart data={points} dataKey="followers" color="hsl(var(--primary))" name="Abonnés" />
               <Chart data={points} dataKey="hearts" color="#ff3b6b" name="J'aime" />
               <Chart data={points} dataKey="videoCount" color="#3ba7ff" name="Vidéos publiées" />
             </section>
           )}
 
-          <section className="surface-card mt-6 overflow-x-auto p-4">
-            <p className="mb-3 text-sm font-semibold">Relevés jour par jour</p>
+          <section className="surface-card mt-6 overflow-x-auto p-4" aria-labelledby="table-title">
+            <h2 id="table-title" className="mb-3 text-sm font-semibold">
+              Relevés jour par jour
+            </h2>
             <table className="w-full text-left text-sm">
               <thead className="text-xs uppercase text-muted-foreground">
                 <tr>

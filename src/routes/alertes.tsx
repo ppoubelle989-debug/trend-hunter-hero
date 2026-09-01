@@ -130,7 +130,11 @@ function AlertsHistory() {
             {filtered.length > 1 ? "s" : ""}
           </p>
 
-          <ul className="mt-4 space-y-3">
+          <section aria-labelledby="alerts-list-title">
+            <h2 id="alerts-list-title" className="mt-6 text-lg font-semibold">
+              Liste des alertes détectées
+            </h2>
+            <ul className="mt-4 space-y-3">
             {filtered.map((a) => {
               const Icon = levelIcon[a.level];
               return (
@@ -173,7 +177,8 @@ function AlertsHistory() {
                 </li>
               );
             })}
-          </ul>
+            </ul>
+          </section>
 
           <div className="mt-8 flex justify-center">
             <Button
