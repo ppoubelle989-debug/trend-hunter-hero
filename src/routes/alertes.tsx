@@ -177,7 +177,8 @@ function AlertsHistory() {
                 </li>
               );
             })}
-          </ul>
+            </ul>
+          </section>
 
           <div className="mt-8 flex justify-center">
             <Button
