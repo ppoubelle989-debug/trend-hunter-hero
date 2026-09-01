@@ -22,16 +22,16 @@ export const Route = createFileRoute("/login")({
   },
   head: () => ({
     meta: [
-      { title: "Connexion — Trend Spotter" },
+      { title: "Connexion — ViralScan" },
       {
         name: "description",
         content:
-          "Connecte-toi à Trend Spotter pour autoriser les clients IA à utiliser tes outils d'analyse TikTok.",
+          "Connecte-toi à ViralScan pour autoriser les clients IA à utiliser tes outils d'analyse TikTok.",
       },
-      { property: "og:title", content: "Connexion — Trend Spotter" },
+      { property: "og:title", content: "Connexion — ViralScan" },
       {
         property: "og:description",
-        content: "Accède à ton compte Trend Spotter pour analyser tes vidéos TikTok.",
+        content: "Accède à ton compte ViralScan pour analyser tes vidéos TikTok.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
