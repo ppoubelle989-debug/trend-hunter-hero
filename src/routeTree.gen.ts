@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AlertesRouteImport } from './routes/alertes'
+import { Route as CalendrierRouteImport } from './routes/calendrier'
 import { Route as ChatbotRouteImport } from './routes/chatbot'
 import { Route as ComparerRouteImport } from './routes/comparer'
 import { Route as EvolutionRouteImport } from './routes/evolution'
@@ -32,6 +33,11 @@ const IndexRoute = IndexRouteImport.update({
 const AlertesRoute = AlertesRouteImport.update({
   id: '/alertes',
   path: '/alertes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendrierRoute = CalendrierRouteImport.update({
+  id: '/calendrier',
+  path: '/calendrier',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChatbotRoute = ChatbotRouteImport.update({
@@ -101,6 +107,7 @@ const Char91DotmcpChar93InvokeToolToolRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/alertes': typeof AlertesRoute
+  '/calendrier': typeof CalendrierRoute
   '/chatbot': typeof ChatbotRoute
   '/comparer': typeof ComparerRoute
   '/evolution': typeof EvolutionRoute
@@ -117,6 +124,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/alertes': typeof AlertesRoute
+  '/calendrier': typeof CalendrierRoute
   '/chatbot': typeof ChatbotRoute
   '/comparer': typeof ComparerRoute
   '/evolution': typeof EvolutionRoute
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/alertes': typeof AlertesRoute
+  '/calendrier': typeof CalendrierRoute
   '/chatbot': typeof ChatbotRoute
   '/comparer': typeof ComparerRoute
   '/evolution': typeof EvolutionRoute
@@ -152,6 +161,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/alertes'
+    | '/calendrier'
     | '/chatbot'
     | '/comparer'
     | '/evolution'
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/alertes'
+    | '/calendrier'
     | '/chatbot'
     | '/comparer'
     | '/evolution'
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/alertes'
+    | '/calendrier'
     | '/chatbot'
     | '/comparer'
     | '/evolution'
@@ -201,6 +213,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AlertesRoute: typeof AlertesRoute
+  CalendrierRoute: typeof CalendrierRoute
   ChatbotRoute: typeof ChatbotRoute
   ComparerRoute: typeof ComparerRoute
   EvolutionRoute: typeof EvolutionRoute
@@ -229,6 +242,13 @@ declare module '@tanstack/react-router' {
       path: '/alertes'
       fullPath: '/alertes'
       preLoaderRoute: typeof AlertesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendrier': {
+      id: '/calendrier'
+      path: '/calendrier'
+      fullPath: '/calendrier'
+      preLoaderRoute: typeof CalendrierRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chatbot': {
@@ -321,6 +341,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AlertesRoute: AlertesRoute,
+  CalendrierRoute: CalendrierRoute,
   ChatbotRoute: ChatbotRoute,
   ComparerRoute: ComparerRoute,
   EvolutionRoute: EvolutionRoute,
