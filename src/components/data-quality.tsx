@@ -15,7 +15,7 @@ import type { Report } from "@/lib/report";
 
 const PROVENANCE_LABEL: Record<Provenance, string> = {
   REAL: "Donnée réelle (source)",
-  CALCULATED: "Calculée par Trend Spotter",
+  CALCULATED: "Calculée par ViralScan",
   AI: "Interprétation IA",
   UNAVAILABLE: "Non disponible",
 };
@@ -68,7 +68,7 @@ function exportReport(report: Report) {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `trend-spotter-${report.author.uniqueId || "rapport"}-${report.fetchedAt.slice(0, 10)}.json`;
+  a.download = `viralscan-${report.author.uniqueId || "rapport"}-${report.fetchedAt.slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
 }

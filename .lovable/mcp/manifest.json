@@ -11,9 +11,9 @@
   },
   "mcp": {
     "server": {
-      "name": "tiktok-trend-spotter",
+      "name": "tiktok-viralscan",
       "version": "0.1.0",
-      "title": "TikTok Trend Spotter"
+      "title": "TikTok ViralScan"
     },
     "tools": [
       {

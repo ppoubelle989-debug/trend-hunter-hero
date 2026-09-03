@@ -182,7 +182,7 @@ export function buildQuality(params: {
             )
           : null,
         "CALCULATED",
-        "Calcul Trend Spotter",
+        "Calcul ViralScan",
         "(J'aime + commentaires + partages + enregistrements) ÷ vues × 100",
         video.views > 0
           ? `${(((video.likes + video.comments + video.shares + video.saves) / video.views) * 100).toFixed(2)} %`
@@ -207,7 +207,7 @@ export function buildQuality(params: {
         "Moyenne des vues",
         aggregates?.views.avg ?? null,
         "CALCULATED",
-        "Calcul Trend Spotter",
+        "Calcul ViralScan",
         `Somme des vues ÷ nombre de vidéos (${aggregates?.sample ?? 0} vidéos)`,
       ),
       fact(
@@ -215,7 +215,7 @@ export function buildQuality(params: {
         "Médiane des vues",
         aggregates?.views.median ?? null,
         "CALCULATED",
-        "Calcul Trend Spotter",
+        "Calcul ViralScan",
         `Valeur centrale des vues (${aggregates?.sample ?? 0} vidéos)`,
       ),
       fact(
@@ -223,7 +223,7 @@ export function buildQuality(params: {
         "Engagement moyen",
         aggregates?.engagement ?? null,
         "CALCULATED",
-        "Calcul Trend Spotter",
+        "Calcul ViralScan",
         "Moyenne des engagements par vidéo",
         aggregates ? `${aggregates.engagement} %` : "Non disponible",
       ),
@@ -236,7 +236,7 @@ export function buildQuality(params: {
       "Niche détectée",
       niche.confidence,
       "CALCULATED",
-      "Calcul Trend Spotter",
+      "Calcul ViralScan",
       "Mots-clés des descriptions et hashtags (au moins 2 signaux requis)",
       niche.name && niche.name !== "Non identifiée"
         ? `${niche.name} (${niche.confidence}%)`

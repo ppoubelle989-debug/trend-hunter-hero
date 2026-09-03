@@ -1,4 +1,4 @@
-# TikTok Trend Spotter
+# TikTok ViralScan
 
 tu peut cree un site quit analyse les video @connector:tiktok:"TikTok" si sa percer aussi sa analyse le compte quoi change  dans le compte la niche   les hastge
 

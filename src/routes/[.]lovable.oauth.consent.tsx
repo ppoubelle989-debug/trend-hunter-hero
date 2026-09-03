@@ -88,10 +88,10 @@ function Consent() {
     <main className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col justify-center gap-6 px-4 py-12">
       <div className="space-y-3 rounded-xl border border-border/60 bg-card/60 p-6">
         <h1 className="text-xl font-semibold tracking-tight">
-          Connecter {clientName} à Trend Spotter
+          Connecter {clientName} à ViralScan
         </h1>
         <p className="text-sm text-muted-foreground">
-          {clientName} pourra utiliser les outils d'analyse TikTok de Trend Spotter en ton nom.
+          {clientName} pourra utiliser les outils d'analyse TikTok de ViralScan en ton nom.
         </p>
         {details?.client?.redirect_uri && (
           <p className="break-all text-xs text-muted-foreground">
