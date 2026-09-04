@@ -47,7 +47,14 @@ function CalendarPage() {
   useEffect(() => {
     const report = loadLastReport();
     setReportPseudo(report?.author?.uniqueId ?? null);
-    setPlan(loadPlan());
+    let current = loadPlan();
+    // Génération automatique : si une analyse existe mais aucun plan (ou un plan
+    // d'un autre compte), on crée le plan de la semaine immédiatement.
+    if (report && (!current || current.pseudo !== (report.author?.uniqueId ?? "compte"))) {
+      current = generatePlan(report, Date.now());
+      savePlan(current);
+    }
+    setPlan(current);
     setReady(true);
   }, []);
 
