@@ -623,6 +623,12 @@ function Index() {
             <Calendar className="size-3.5" /> Calendrier de contenu
           </Link>
           <Link
+            to="/rapport"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-primary"
+          >
+            <FileText className="size-3.5" /> Rapport partageable
+          </Link>
+          <Link
             to="/comparer"
             className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-primary"
           >
