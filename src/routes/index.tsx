@@ -30,6 +30,7 @@ import {
   Settings,
   History,
   Swords,
+  FileText,
 } from "lucide-react";
 
 const AlertDetailDialog = lazy(() =>
