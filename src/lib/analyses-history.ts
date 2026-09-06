@@ -66,7 +66,19 @@ export function saveAnalysis(report: Report): SavedAnalysis[] {
   return next;
 }
 
+export function setAnalyses(list: SavedAnalysis[]): SavedAnalysis[] {
+  if (typeof window === "undefined") return [];
+  const next = list.slice(0, MAX);
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    /* stockage plein */
+  }
+  return next;
+}
+
 export function clearAnalyses(): SavedAnalysis[] {
   if (typeof window !== "undefined") window.localStorage.removeItem(KEY);
   return [];
 }
+
