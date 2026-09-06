@@ -14,7 +14,180 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      app_settings: {
+        Row: {
+          settings: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          settings?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          settings?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      calendar_plans: {
+        Row: {
+          created_at: string
+          id: string
+          niche: string
+          plan: Json
+          pseudo: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          niche?: string
+          plan?: Json
+          pseudo?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          niche?: string
+          plan?: Json
+          pseudo?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      saved_analyses: {
+        Row: {
+          analyzed_at: string
+          comments: number | null
+          cover: string
+          created_at: string
+          handle: string
+          id: string
+          kind: string
+          likes: number | null
+          nickname: string
+          published_at: string | null
+          quality: string
+          report: Json
+          score: number | null
+          shares: number | null
+          updated_at: string
+          url: string
+          user_id: string
+          views: number | null
+        }
+        Insert: {
+          analyzed_at: string
+          comments?: number | null
+          cover?: string
+          created_at?: string
+          handle: string
+          id?: string
+          kind: string
+          likes?: number | null
+          nickname?: string
+          published_at?: string | null
+          quality: string
+          report?: Json
+          score?: number | null
+          shares?: number | null
+          updated_at?: string
+          url: string
+          user_id: string
+          views?: number | null
+        }
+        Update: {
+          analyzed_at?: string
+          comments?: number | null
+          cover?: string
+          created_at?: string
+          handle?: string
+          id?: string
+          kind?: string
+          likes?: number | null
+          nickname?: string
+          published_at?: string | null
+          quality?: string
+          report?: Json
+          score?: number | null
+          shares?: number | null
+          updated_at?: string
+          url?: string
+          user_id?: string
+          views?: number | null
+        }
+        Relationships: []
+      }
+      user_alerts: {
+        Row: {
+          alert: Json
+          created_at: string
+          handle: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          alert?: Json
+          created_at?: string
+          handle: string
+          id: string
+          user_id: string
+        }
+        Update: {
+          alert?: Json
+          created_at?: string
+          handle?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_marks: {
+        Row: {
+          handle: string
+          mark: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          handle: string
+          mark?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          handle?: string
+          mark?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

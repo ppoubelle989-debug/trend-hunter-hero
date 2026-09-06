@@ -127,6 +127,23 @@ export function clearAlerts(handle: string) {
   writeJson(ALERTS_KEY, all);
 }
 
+export function loadMarks(): Record<string, Mark> {
+  return readJson<Record<string, Mark>>(KEY, {});
+}
+
+export function saveMarks(marks: Record<string, Mark>) {
+  writeJson(KEY, marks);
+}
+
+export function saveAlertsMap(map: Record<string, Alert[]>) {
+  const trimmed: Record<string, Alert[]> = {};
+  for (const [handle, list] of Object.entries(map)) {
+    trimmed[handle] = list.slice(0, MAX_ALERTS);
+  }
+  writeJson(ALERTS_KEY, trimmed);
+}
+
+
 function markOf(report: Report): Mark | null {
   if (!report.author?.uniqueId) return null;
   const recent = report.recent ?? [];
