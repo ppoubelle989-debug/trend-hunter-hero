@@ -1,3 +1,4 @@
+import { notifyLocalChange } from "@/lib/cloud-sync";
 import type { Report } from "./report";
 
 export type AlertKind =
@@ -125,6 +126,7 @@ export function clearAlerts(handle: string) {
   const all = readJson<Record<string, Alert[]>>(ALERTS_KEY, {});
   delete all[handle];
   writeJson(ALERTS_KEY, all);
+  notifyLocalChange();
 }
 
 export function loadMarks(): Record<string, Mark> {
@@ -133,6 +135,7 @@ export function loadMarks(): Record<string, Mark> {
 
 export function saveMarks(marks: Record<string, Mark>) {
   writeJson(KEY, marks);
+  notifyLocalChange();
 }
 
 export function saveAlertsMap(map: Record<string, Alert[]>) {
@@ -141,6 +144,7 @@ export function saveAlertsMap(map: Record<string, Alert[]>) {
     trimmed[handle] = list.slice(0, MAX_ALERTS);
   }
   writeJson(ALERTS_KEY, trimmed);
+  notifyLocalChange();
 }
 
 

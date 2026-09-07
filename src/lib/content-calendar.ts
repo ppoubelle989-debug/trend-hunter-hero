@@ -1,3 +1,4 @@
+import { notifyLocalChange } from "@/lib/cloud-sync";
 import type { Report } from "@/lib/report";
 
 // Calendrier de contenu : plan de 7 jours généré localement à partir de la
@@ -167,6 +168,7 @@ export function savePlan(plan: CalendarPlan) {
   } catch {
     /* stockage indisponible */
   }
+  notifyLocalChange();
 }
 
 export function loadPlan(): CalendarPlan | null {

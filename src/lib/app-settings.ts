@@ -1,3 +1,4 @@
+import { notifyLocalChange } from "@/lib/cloud-sync";
 export type ChatTone = "direct" | "pedagogue" | "amical";
 export type ChatLength = "court" | "detaille";
 
@@ -39,4 +40,5 @@ export function saveSettings(settings: AppSettings) {
   } catch {
     /* stockage indisponible */
   }
+  notifyLocalChange();
 }
