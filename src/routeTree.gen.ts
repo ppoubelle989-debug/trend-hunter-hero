@@ -21,6 +21,7 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as RapportRouteImport } from './routes/rapport'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SuiviRouteImport } from './routes/suivi'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
@@ -86,6 +87,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SuiviRoute = SuiviRouteImport.update({
+  id: '/suivi',
+  path: '/suivi',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char91DotmcpChar93ListToolsRoute =
   Char91DotmcpChar93ListToolsRouteImport.update({
     id: '/.mcp/list-tools',
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/parametres': typeof ParametresRoute
   '/rapport': typeof RapportRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/suivi': typeof SuiviRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/parametres': typeof ParametresRoute
   '/rapport': typeof RapportRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/suivi': typeof SuiviRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/parametres': typeof ParametresRoute
   '/rapport': typeof RapportRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/suivi': typeof SuiviRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/parametres'
     | '/rapport'
     | '/sitemap.xml'
+    | '/suivi'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/.lovable/oauth/consent'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/parametres'
     | '/rapport'
     | '/sitemap.xml'
+    | '/suivi'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/.lovable/oauth/consent'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/parametres'
     | '/rapport'
     | '/sitemap.xml'
+    | '/suivi'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/.lovable/oauth/consent'
@@ -235,6 +247,7 @@ export interface RootRouteChildren {
   ParametresRoute: typeof ParametresRoute
   RapportRoute: typeof RapportRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SuiviRoute: typeof SuiviRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
@@ -327,6 +340,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/suivi': {
+      id: '/suivi'
+      path: '/suivi'
+      fullPath: '/suivi'
+      preLoaderRoute: typeof SuiviRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.mcp/list-tools': {
       id: '/.mcp/list-tools'
       path: '/.mcp/list-tools'
@@ -371,6 +391,7 @@ const rootRouteChildren: RootRouteChildren = {
   ParametresRoute: ParametresRoute,
   RapportRoute: RapportRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SuiviRoute: SuiviRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
