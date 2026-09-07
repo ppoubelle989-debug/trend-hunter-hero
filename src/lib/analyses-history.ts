@@ -1,3 +1,4 @@
+import { notifyLocalChange } from "@/lib/cloud-sync";
 import type { Report } from "@/lib/report";
 
 const KEY = "viralscan:analyses";
@@ -63,6 +64,7 @@ export function saveAnalysis(report: Report): SavedAnalysis[] {
   } catch {
     /* stockage plein */
   }
+  notifyLocalChange();
   return next;
 }
 
@@ -74,11 +76,13 @@ export function setAnalyses(list: SavedAnalysis[]): SavedAnalysis[] {
   } catch {
     /* stockage plein */
   }
+  notifyLocalChange();
   return next;
 }
 
 export function clearAnalyses(): SavedAnalysis[] {
   if (typeof window !== "undefined") window.localStorage.removeItem(KEY);
+  notifyLocalChange();
   return [];
 }
 

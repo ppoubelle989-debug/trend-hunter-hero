@@ -2,14 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
 import type { SavedAnalysis } from "@/lib/analyses-history";
 import type { CalendarPlan } from "@/lib/content-calendar";
 import type { AppSettings } from "@/lib/app-settings";
 import type { Mark, Alert } from "@/lib/alerts";
 
 const JsonSchema: z.ZodType<unknown> = z.lazy(() =>
-  z.union([z.string(), z.number(), z.boolean(), z.null(), z.record(JsonSchema), z.array(JsonSchema)])
+  z.union([z.string(), z.number(), z.boolean(), z.null(), z.record(z.string(), JsonSchema), z.array(JsonSchema)])
 );
 
 const SavedAnalysisSchema = z.object({
@@ -34,7 +34,7 @@ const CalendarPlanSchema = z.object({
   pseudo: z.string(),
   niche: z.string(),
   createdAt: z.string(),
-  items: z.array(z.record(z.any())),
+  items: z.array(z.record(z.string(), z.any())),
 });
 
 const AppSettingsSchema = z.object({
@@ -55,8 +55,8 @@ const MarkSchema = z.object({
   avgViews: z.number(),
   avgEngagement: z.number(),
   niche: z.string(),
-  hashtags: z.array(z.record(z.any())),
-  videos: z.array(z.record(z.any())),
+  hashtags: z.array(z.record(z.string(), z.any())),
+  videos: z.array(z.record(z.string(), z.any())),
 });
 
 const AlertSchema = z.object({
@@ -68,9 +68,9 @@ const AlertSchema = z.object({
   title: z.string(),
   detail: z.string(),
   causes: z.array(z.string()),
-  evidence: z.array(z.record(z.any())).optional(),
+  evidence: z.array(z.record(z.string(), z.any())).optional(),
   triggerTags: z.array(z.string()).optional(),
-  metrics: z.array(z.record(z.any())).optional(),
+  metrics: z.array(z.record(z.string(), z.any())).optional(),
   since: z.string().optional(),
   at: z.string(),
 });
@@ -191,7 +191,7 @@ export const syncCloudState = createServerFn({ method: "POST" })
         shares: a.shares,
         score: a.score,
         quality: a.quality,
-        report: a.report as Record<string, unknown>,
+        report: a.report as Json,
       }));
       await supabase.from("saved_analyses").insert(inserts);
     }
@@ -203,7 +203,7 @@ export const syncCloudState = createServerFn({ method: "POST" })
           user_id: userId,
           pseudo: data.plan.pseudo,
           niche: data.plan.niche,
-          plan: data.plan.items as unknown as Record<string, unknown>[],
+          plan: data.plan.items as unknown as Json,
         },
         { onConflict: "user_id" },
       );
@@ -214,7 +214,7 @@ export const syncCloudState = createServerFn({ method: "POST" })
       await supabase.from("app_settings").upsert(
         {
           user_id: userId,
-          settings: data.settings as unknown as Record<string, unknown>,
+          settings: data.settings as unknown as Json,
         },
         { onConflict: "user_id" },
       );
@@ -228,7 +228,7 @@ export const syncCloudState = createServerFn({ method: "POST" })
         markEntries.map(([handle, mark]) => ({
           user_id: userId,
           handle,
-          mark: mark as unknown as Record<string, unknown>,
+          mark: mark as unknown as Json,
         })),
       );
     }
@@ -240,7 +240,7 @@ export const syncCloudState = createServerFn({ method: "POST" })
         id: alert.id,
         user_id: userId,
         handle,
-        alert: alert as unknown as Record<string, unknown>,
+        alert: alert as unknown as Json,
       })),
     );
     if (alertEntries.length > 0) {
