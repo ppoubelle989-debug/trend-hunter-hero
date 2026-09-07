@@ -9,7 +9,7 @@ import type { AppSettings } from "@/lib/app-settings";
 import type { Mark, Alert } from "@/lib/alerts";
 
 const JsonSchema: z.ZodType<unknown> = z.lazy(() =>
-  z.union([z.string(), z.number(), z.boolean(), z.null(), z.record(JsonSchema), z.array(JsonSchema)])
+  z.union([z.string(), z.number(), z.boolean(), z.null(), z.record(z.string(), JsonSchema), z.array(JsonSchema)])
 );
 
 const SavedAnalysisSchema = z.object({
@@ -34,7 +34,7 @@ const CalendarPlanSchema = z.object({
   pseudo: z.string(),
   niche: z.string(),
   createdAt: z.string(),
-  items: z.array(z.record(z.any())),
+  items: z.array(z.record(z.string(), z.any())),
 });
 
 const AppSettingsSchema = z.object({
@@ -55,8 +55,8 @@ const MarkSchema = z.object({
   avgViews: z.number(),
   avgEngagement: z.number(),
   niche: z.string(),
-  hashtags: z.array(z.record(z.any())),
-  videos: z.array(z.record(z.any())),
+  hashtags: z.array(z.record(z.string(), z.any())),
+  videos: z.array(z.record(z.string(), z.any())),
 });
 
 const AlertSchema = z.object({
@@ -68,9 +68,9 @@ const AlertSchema = z.object({
   title: z.string(),
   detail: z.string(),
   causes: z.array(z.string()),
-  evidence: z.array(z.record(z.any())).optional(),
+  evidence: z.array(z.record(z.string(), z.any())).optional(),
   triggerTags: z.array(z.string()).optional(),
-  metrics: z.array(z.record(z.any())).optional(),
+  metrics: z.array(z.record(z.string(), z.any())).optional(),
   since: z.string().optional(),
   at: z.string(),
 });
