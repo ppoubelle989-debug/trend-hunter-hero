@@ -31,6 +31,7 @@ import {
   History,
   Swords,
   FileText,
+  Users,
 } from "lucide-react";
 
 const AlertDetailDialog = lazy(() =>
@@ -610,6 +611,12 @@ function Index() {
             className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
           >
             <Sparkles className="size-3.5" /> Assistant IA
+          </Link>
+          <Link
+            to="/suivi"
+            className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
+          >
+            <Users className="size-3.5" /> Suivi multi-comptes
           </Link>
           <Link
             to="/historique"
