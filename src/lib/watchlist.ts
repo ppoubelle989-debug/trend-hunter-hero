@@ -17,14 +17,16 @@ export type WatchedAccount = {
   avgEngagement: number;
   checkedAt: string;
   /** Relevé précédent, pour afficher les variations. */
-  previous?: {
-    followers: number;
-    hearts: number;
-    videoCount: number;
-    avgViews: number;
-    avgEngagement: number;
-    checkedAt: string;
-  };
+  previous?:
+    | {
+        followers: number;
+        hearts: number;
+        videoCount: number;
+        avgViews: number;
+        avgEngagement: number;
+        checkedAt: string;
+      }
+    | undefined;
 };
 
 function read(): WatchedAccount[] {
