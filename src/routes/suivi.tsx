@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Bell,
+  BellRing,
   Loader2,
   Plus,
   RefreshCw,
@@ -17,6 +18,13 @@ import { Input } from "@/components/ui/input";
 import { analyzeTikTok } from "@/lib/tiktok.functions";
 import { detectAlerts, type Alert } from "@/lib/alerts";
 import { recordSnapshot } from "@/lib/snapshots";
+import {
+  notifyEnabled,
+  notifyState,
+  pushNotification,
+  requestNotify,
+  setNotifyEnabled,
+} from "@/lib/notify";
 import {
   deltaOf,
   loadWatchlist,
@@ -84,10 +92,25 @@ function WatchPage() {
   const [error, setError] = useState<string | null>(null);
   const [lastRun, setLastRun] = useState<string | null>(null);
   const running = useRef(false);
+  const [notifOn, setNotifOn] = useState(false);
+  const [notifSupported, setNotifSupported] = useState(true);
 
   useEffect(() => {
     setAccounts(loadWatchlist());
+    setNotifSupported(notifyState() !== "unsupported");
+    setNotifOn(notifyEnabled());
   }, []);
+
+  const toggleNotif = useCallback(async () => {
+    if (notifOn) {
+      setNotifyEnabled(false);
+      setNotifOn(false);
+      return;
+    }
+    const ok = await requestNotify();
+    setNotifOn(ok);
+    if (!ok) setError("Les notifications sont bloquées dans les réglages du navigateur.");
+  }, [notifOn]);
 
   const check = useCallback(
     async (url: string) => {
@@ -144,7 +167,11 @@ function WatchPage() {
           /* on continue avec les autres comptes */
         }
       }
-      setAlerts(collected.sort((x, y) => y.at.localeCompare(x.at)).slice(0, 12));
+      const sorted = collected.sort((x, y) => y.at.localeCompare(x.at)).slice(0, 12);
+      setAlerts(sorted);
+      for (const al of sorted.slice(0, 3)) {
+        pushNotification(`@${al.handle} — ${al.title}`, al.detail, al.id);
+      }
       setLastRun(new Date().toISOString());
     } finally {
       running.current = false;
@@ -214,6 +241,16 @@ function WatchPage() {
           )}
           Tout actualiser
         </Button>
+        {notifSupported && (
+          <Button
+            variant={notifOn ? "secondary" : "outline"}
+            onClick={() => void toggleNotif()}
+            aria-pressed={notifOn}
+          >
+            <BellRing className="size-4" />
+            {notifOn ? "Notifications activées" : "Activer les notifications"}
+          </Button>
+        )}
       </div>
 
       {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
