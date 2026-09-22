@@ -167,7 +167,11 @@ function WatchPage() {
           /* on continue avec les autres comptes */
         }
       }
-      setAlerts(collected.sort((x, y) => y.at.localeCompare(x.at)).slice(0, 12));
+      const sorted = collected.sort((x, y) => y.at.localeCompare(x.at)).slice(0, 12);
+      setAlerts(sorted);
+      for (const al of sorted.slice(0, 3)) {
+        pushNotification(`@${al.handle} — ${al.title}`, al.detail, al.id);
+      }
       setLastRun(new Date().toISOString());
     } finally {
       running.current = false;
