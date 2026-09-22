@@ -19,6 +19,13 @@ import { analyzeTikTok } from "@/lib/tiktok.functions";
 import { detectAlerts, type Alert } from "@/lib/alerts";
 import { recordSnapshot } from "@/lib/snapshots";
 import {
+  notifyEnabled,
+  notifyState,
+  pushNotification,
+  requestNotify,
+  setNotifyEnabled,
+} from "@/lib/notify";
+import {
   deltaOf,
   loadWatchlist,
   profileUrlOf,
