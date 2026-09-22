@@ -241,6 +241,16 @@ function WatchPage() {
           )}
           Tout actualiser
         </Button>
+        {notifSupported && (
+          <Button
+            variant={notifOn ? "secondary" : "outline"}
+            onClick={() => void toggleNotif()}
+            aria-pressed={notifOn}
+          >
+            <BellRing className="size-4" />
+            {notifOn ? "Notifications activées" : "Activer les notifications"}
+          </Button>
+        )}
       </div>
 
       {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
