@@ -92,10 +92,25 @@ function WatchPage() {
   const [error, setError] = useState<string | null>(null);
   const [lastRun, setLastRun] = useState<string | null>(null);
   const running = useRef(false);
+  const [notifOn, setNotifOn] = useState(false);
+  const [notifSupported, setNotifSupported] = useState(true);
 
   useEffect(() => {
     setAccounts(loadWatchlist());
+    setNotifSupported(notifyState() !== "unsupported");
+    setNotifOn(notifyEnabled());
   }, []);
+
+  const toggleNotif = useCallback(async () => {
+    if (notifOn) {
+      setNotifyEnabled(false);
+      setNotifOn(false);
+      return;
+    }
+    const ok = await requestNotify();
+    setNotifOn(ok);
+    if (!ok) setError("Les notifications sont bloquées dans les réglages du navigateur.");
+  }, [notifOn]);
 
   const check = useCallback(
     async (url: string) => {
