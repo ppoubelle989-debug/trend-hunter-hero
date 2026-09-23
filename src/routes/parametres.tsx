@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Settings, Trash2, Zap } from "lucide-react";
+import { SpeedMeter } from "@/components/speed-meter";
 import { clearAllLocal, clearTempCache, storageSizeKb } from "@/lib/cache-cleaner";
 
 import { Button } from "@/components/ui/button";
@@ -170,6 +171,7 @@ function SettingsPage() {
 
       <section className="surface-card space-y-3 p-4">
         <p className="section-title">Performance et mémoire</p>
+        <SpeedMeter />
         <p className="text-sm text-muted-foreground">
           Données stockées sur cet appareil : <strong>{size} Ko</strong>. Si le site est lent, vide le
           cache et coupe les animations.
