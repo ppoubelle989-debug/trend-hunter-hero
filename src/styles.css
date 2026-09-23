@@ -190,3 +190,18 @@ html.no-motion *::after {
   transition: none !important;
   backdrop-filter: none !important;
 }
+
+html.perf-equilibre *,
+html.perf-eco * {
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+html.perf-eco *,
+html.perf-eco *::before,
+html.perf-eco *::after {
+  animation: none !important;
+  transition: none !important;
+  filter: none !important;
+  background-image: none !important;
+}
+html.perf-eco img { image-rendering: auto; content-visibility: auto; }

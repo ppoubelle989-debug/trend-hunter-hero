@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CloudSync } from "@/components/cloud-sync";
 import { loadSettings } from "@/lib/app-settings";
 import { LOCAL_CHANGE_EVENT } from "@/lib/cloud-sync";
+import { applyPerfMode, loadPerfMode } from "@/lib/perf-mode";
 
 function NotFoundComponent() {
   return (
@@ -167,6 +168,7 @@ function RootComponent() {
     const apply = () =>
       document.documentElement.classList.toggle("no-motion", !loadSettings().animations);
     apply();
+    applyPerfMode(loadPerfMode());
     window.addEventListener(LOCAL_CHANGE_EVENT, apply);
     return () => window.removeEventListener(LOCAL_CHANGE_EVENT, apply);
   }, []);

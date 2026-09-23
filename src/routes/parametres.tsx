@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Settings, Trash2, Zap } from "lucide-react";
+import { loadPerfMode, savePerfMode, type PerfMode } from "@/lib/perf-mode";
 import { SpeedMeter } from "@/components/speed-meter";
 import { clearAllLocal, clearTempCache, storageSizeKb } from "@/lib/cache-cleaner";
 
@@ -41,6 +42,12 @@ const TONES: { value: ChatTone; label: string }[] = [
   { value: "amical", label: "Amical" },
 ];
 
+const MODES: { value: PerfMode; label: string; desc: string }[] = [
+  { value: "qualite", label: "Qualité", desc: "Tous les effets et l'actualisation automatique." },
+  { value: "equilibre", label: "Équilibré", desc: "Sans flous ni ombres, pas d'actualisation auto." },
+  { value: "eco", label: "Économie", desc: "Le plus léger : aucun effet, idéal pour PC lent." },
+];
+
 const LENGTHS: { value: ChatLength; label: string }[] = [
   { value: "court", label: "Court" },
   { value: "detaille", label: "Détaillé" },
@@ -77,12 +84,22 @@ function SettingsPage() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
 
   const [size, setSize] = useState(0);
+  const [mode, setMode] = useState<PerfMode>("qualite");
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
     setSettings(loadSettings());
     setSize(storageSizeKb());
+    setMode(loadPerfMode());
   }, []);
+
+  function chooseMode(m: PerfMode) {
+    setMode(m);
+    savePerfMode(m);
+    if (m === "eco") update({ animations: false, autoRefresh: false });
+    else if (m === "equilibre") update({ animations: true, autoRefresh: false });
+    else update({ animations: true, autoRefresh: true });
+  }
 
   async function lightClean() {
     const before = storageSizeKb();
@@ -172,6 +189,19 @@ function SettingsPage() {
       <section className="surface-card space-y-3 p-4">
         <p className="section-title">Performance et mémoire</p>
         <SpeedMeter />
+        <div className="grid gap-2 sm:grid-cols-3">
+          {MODES.map((m) => (
+            <button
+              key={m.value}
+              type="button"
+              onClick={() => chooseMode(m.value)}
+              className={`rounded-xl border px-4 py-3 text-left transition ${mode === m.value ? "border-primary bg-primary/10" : "border-border/60 bg-card/40 hover:border-primary/40"}`}
+            >
+              <p className="text-sm font-bold">{m.label}</p>
+              <p className="text-xs text-muted-foreground">{m.desc}</p>
+            </button>
+          ))}
+        </div>
         <p className="text-sm text-muted-foreground">
           Données stockées sur cet appareil : <strong>{size} Ko</strong>. Si le site est lent, vide le
           cache et coupe les animations.
