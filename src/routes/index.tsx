@@ -406,7 +406,7 @@ function Index() {
 
   const pushHistory = (value: string) => {
     setHistory((prev) => {
-      const next = [value, ...prev.filter((x) => x !== value)].slice(0, 6);
+      const next = [value, ...prev.filter((x) => x.toLowerCase() !== value.toLowerCase())].slice(0, 6);
       try {
         localStorage.setItem("viralscan:history", JSON.stringify(next));
       } catch {
