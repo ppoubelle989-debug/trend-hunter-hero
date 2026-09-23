@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Settings } from "lucide-react";
+import { ArrowLeft, Settings, Trash2, Zap } from "lucide-react";
+import { clearAllLocal, clearTempCache, storageSizeKb } from "@/lib/cache-cleaner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -74,9 +75,27 @@ function Toggle({
 function SettingsPage() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
 
+  const [size, setSize] = useState(0);
+  const [msg, setMsg] = useState("");
+
   useEffect(() => {
     setSettings(loadSettings());
+    setSize(storageSizeKb());
   }, []);
+
+  async function lightClean() {
+    const before = storageSizeKb();
+    await clearTempCache();
+    const after = storageSizeKb();
+    setSize(after);
+    setMsg(`Cache vidé : ${Math.max(0, before - after)} Ko libérés.`);
+  }
+
+  function fullReset() {
+    if (!window.confirm("Effacer toutes les données de ce navigateur (historique, calendrier, suivi) ?")) return;
+    clearAllLocal();
+    window.location.href = "/";
+  }
 
   function update(patch: Partial<AppSettings>) {
     const next = { ...settings, ...patch };
@@ -147,6 +166,26 @@ function SettingsPage() {
           checked={settings.animations}
           onChange={(v) => update({ animations: v })}
         />
+      </section>
+
+      <section className="surface-card space-y-3 p-4">
+        <p className="section-title">Performance et mémoire</p>
+        <p className="text-sm text-muted-foreground">
+          Données stockées sur cet appareil : <strong>{size} Ko</strong>. Si le site est lent, vide le
+          cache et coupe les animations.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={lightClean}>
+            <Zap className="size-4" /> Vider le cache
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => update({ animations: false, autoRefresh: false })}>
+            Mode rapide (sans animations)
+          </Button>
+          <Button size="sm" variant="destructive" onClick={fullReset}>
+            <Trash2 className="size-4" /> Tout réinitialiser
+          </Button>
+        </div>
+        {msg && <p className="text-sm text-primary">{msg}</p>}
       </section>
     </main>
   );
