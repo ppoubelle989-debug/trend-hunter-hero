@@ -12,6 +12,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CloudSync } from "@/components/cloud-sync";
+import { loadSettings } from "@/lib/app-settings";
+import { LOCAL_CHANGE_EVENT } from "@/lib/cloud-sync";
 
 function NotFoundComponent() {
   return (
@@ -160,6 +162,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    const apply = () =>
+      document.documentElement.classList.toggle("no-motion", !loadSettings().animations);
+    apply();
+    window.addEventListener(LOCAL_CHANGE_EVENT, apply);
+    return () => window.removeEventListener(LOCAL_CHANGE_EVENT, apply);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

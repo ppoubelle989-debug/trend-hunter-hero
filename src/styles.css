@@ -182,3 +182,11 @@
   }
 }
 
+
+html.no-motion *,
+html.no-motion *::before,
+html.no-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+}
