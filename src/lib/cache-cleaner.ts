@@ -1,4 +1,4 @@
-const TEMP_KEYS = ["viralscan:last-report", "viralscan:open-analysis", "viralscan:history"];
+const TEMP_KEYS = ["viralscan:last-report", "viralscan:open-analysis"];
 
 /** Taille approximative (en Ko) des données ViralScan stockées dans le navigateur. */
 export function storageSizeKb(): number {
