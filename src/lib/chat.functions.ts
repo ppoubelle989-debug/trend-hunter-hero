@@ -36,7 +36,7 @@ RÈGLE ANTI-HALLUCINATION (prioritaire) :
 - Indique la date de récupération quand tu commentes des statistiques, et rappelle qu'elles peuvent avoir évolué depuis.`;
 
 export const askAssistant = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ChatInput.parse(input))
+  .validator((input: unknown) => ChatInput.parse(input))
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { text: "Configuration IA manquante (clé absente).", error: true as const };
