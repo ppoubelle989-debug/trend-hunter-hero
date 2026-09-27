@@ -42,17 +42,11 @@ export const Route = createFileRoute("/comparer")({
 function SideCard({ side, tag }: { side: CompareSide; tag: string }) {
   return (
     <div className="flex items-center gap-3">
-      {side.avatar ? (
-        <img
-          src={side.avatar}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="size-11 shrink-0 rounded-full object-cover"
-        />
-      ) : (
-        <div className="size-11 shrink-0 rounded-full bg-secondary" />
-      )}
+      <SafeAvatar
+        src={side.avatar}
+        alt=""
+        className="size-11 shrink-0 rounded-full object-cover"
+      />
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold">{side.nickname}</p>
         <p className="truncate text-xs text-muted-foreground">

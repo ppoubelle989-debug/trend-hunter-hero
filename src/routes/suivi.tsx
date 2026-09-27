@@ -287,15 +287,11 @@ function WatchPage() {
                     <tr key={a.handle} className="border-t border-border/60">
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-2">
-                          {a.avatar ? (
-                            <img
-                              src={a.avatar}
-                              alt=""
-                              loading="lazy"
-                              decoding="async"
-                              className="size-8 rounded-full object-cover"
-                            />
-                          ) : null}
+                          <SafeAvatar
+                            src={a.avatar}
+                            alt=""
+                            className="size-8 rounded-full object-cover"
+                          />
                           <div>
                             <div className="font-semibold">@{a.handle}</div>
                             {a.niche && (

@@ -805,14 +805,11 @@ function Index() {
 
 
           <section className="surface-card flex items-start gap-4 p-5">
-            {report.author.avatar && (
-              <img
-                src={report.author.avatar}
-                alt={`Photo de profil de ${report.author.nickname}`}
-                className="size-16 rounded-full object-cover"
-                loading="lazy"
-              />
-            )}
+            <SafeAvatar
+              src={report.author.avatar}
+              alt={`Photo de profil de ${report.author.nickname}`}
+              className="size-16 shrink-0 rounded-full object-cover"
+            />
             <div className="min-w-0 flex-1">
               <h2 className="flex items-center gap-2 text-lg font-semibold">
                 {report.author.nickname}
