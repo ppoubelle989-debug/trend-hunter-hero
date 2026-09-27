@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { analyzeTikTok } from "@/lib/tiktok.functions";
+import { SafeAvatar } from "@/components/safe-avatar";
 import { detectAlerts, type Alert } from "@/lib/alerts";
 import { recordSnapshot } from "@/lib/snapshots";
 import {
@@ -287,15 +288,11 @@ function WatchPage() {
                     <tr key={a.handle} className="border-t border-border/60">
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-2">
-                          {a.avatar ? (
-                            <img
-                              src={a.avatar}
-                              alt=""
-                              loading="lazy"
-                              decoding="async"
-                              className="size-8 rounded-full object-cover"
-                            />
-                          ) : null}
+                          <SafeAvatar
+                            src={a.avatar}
+                            alt=""
+                            className="size-8 rounded-full object-cover"
+                          />
                           <div>
                             <div className="font-semibold">@{a.handle}</div>
                             {a.niche && (

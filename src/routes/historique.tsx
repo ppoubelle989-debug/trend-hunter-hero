@@ -4,6 +4,7 @@ import { ArrowLeft, History, Trash2, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SafeAvatar } from "@/components/safe-avatar";
 import { clearAnalyses, loadAnalyses, type SavedAnalysis } from "@/lib/analyses-history";
 import { setPendingAnalysis } from "@/lib/pending-open";
 
@@ -183,17 +184,11 @@ function HistoriquePage() {
             {groups.map((g) => (
               <li key={g.handle} className="surface-card p-4">
                 <div className="flex items-center gap-3">
-                  {g.avatar ? (
-                    <img
-                      src={g.avatar}
-                      alt={`Avatar de @${g.handle}`}
-                      className="size-10 shrink-0 rounded-full object-cover"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <div className="size-10 shrink-0 rounded-full bg-secondary/60" />
-                  )}
+                  <SafeAvatar
+                    src={g.avatar}
+                    alt={`Avatar de @${g.handle}`}
+                    className="size-10 shrink-0 rounded-full object-cover"
+                  />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{g.nickname || `@${g.handle}`}</p>
                     <p className="truncate text-xs text-muted-foreground">

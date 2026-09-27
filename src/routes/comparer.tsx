@@ -6,6 +6,7 @@ import { ArrowLeft, Loader2, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { analyzeTikTok } from "@/lib/tiktok.functions";
+import { SafeAvatar } from "@/components/safe-avatar";
 import type { Report } from "@/lib/report";
 import {
   buildComparison,
@@ -42,17 +43,11 @@ export const Route = createFileRoute("/comparer")({
 function SideCard({ side, tag }: { side: CompareSide; tag: string }) {
   return (
     <div className="flex items-center gap-3">
-      {side.avatar ? (
-        <img
-          src={side.avatar}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="size-11 shrink-0 rounded-full object-cover"
-        />
-      ) : (
-        <div className="size-11 shrink-0 rounded-full bg-secondary" />
-      )}
+      <SafeAvatar
+        src={side.avatar}
+        alt=""
+        className="size-11 shrink-0 rounded-full object-cover"
+      />
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold">{side.nickname}</p>
         <p className="truncate text-xs text-muted-foreground">
