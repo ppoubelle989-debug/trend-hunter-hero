@@ -166,7 +166,7 @@ export const getCloudState = createServerFn({ method: "GET" })
 
 export const syncCloudState = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => SyncPayloadSchema.parse(data))
+  .validator((data) => SyncPayloadSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = getTypedSupabase(context);
 
