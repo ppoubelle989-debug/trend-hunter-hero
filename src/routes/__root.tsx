@@ -170,7 +170,24 @@ function RootComponent() {
     apply();
     applyPerfMode(loadPerfMode());
     window.addEventListener(LOCAL_CHANGE_EVENT, apply);
-    return () => window.removeEventListener(LOCAL_CHANGE_EVENT, apply);
+    // TikTok image links expire after a few days: swap broken ones for a neutral placeholder.
+    const FALLBACK =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="#1f2937"/><circle cx="24" cy="19" r="8" fill="#4b5563"/><path d="M8 44c2-9 9-13 16-13s14 4 16 13z" fill="#4b5563"/></svg>',
+      );
+    const onImgError = (e: Event) => {
+      const img = e.target;
+      if (img instanceof HTMLImageElement && img.src !== FALLBACK) img.src = FALLBACK;
+    };
+    document.addEventListener("error", onImgError, true);
+    document.querySelectorAll("img").forEach((img) => {
+      if (img.complete && img.naturalWidth === 0 && img.src) img.src = FALLBACK;
+    });
+    return () => {
+      window.removeEventListener(LOCAL_CHANGE_EVENT, apply);
+      document.removeEventListener("error", onImgError, true);
+    };
   }, []);
 
   return (
