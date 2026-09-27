@@ -6,6 +6,7 @@ import { ArrowLeft, Loader2, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { analyzeTikTok } from "@/lib/tiktok.functions";
+import { SafeAvatar } from "@/components/safe-avatar";
 import type { Report } from "@/lib/report";
 import {
   buildComparison,

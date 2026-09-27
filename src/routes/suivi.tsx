@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { analyzeTikTok } from "@/lib/tiktok.functions";
+import { SafeAvatar } from "@/components/safe-avatar";
 import { detectAlerts, type Alert } from "@/lib/alerts";
 import { recordSnapshot } from "@/lib/snapshots";
 import {

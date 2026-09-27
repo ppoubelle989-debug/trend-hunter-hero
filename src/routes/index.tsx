@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { SafeAvatar } from "@/components/safe-avatar";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import {
   BadgeCheck,

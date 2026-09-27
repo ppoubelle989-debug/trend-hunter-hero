@@ -4,6 +4,7 @@ import { ArrowLeft, History, Trash2, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SafeAvatar } from "@/components/safe-avatar";
 import { clearAnalyses, loadAnalyses, type SavedAnalysis } from "@/lib/analyses-history";
 import { setPendingAnalysis } from "@/lib/pending-open";
 
