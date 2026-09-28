@@ -1,9 +1,28 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowLeft, Settings, Trash2, Zap } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  ArrowLeft,
+  Bell,
+  Download,
+  Moon,
+  Settings,
+  Sun,
+  Trash2,
+  Upload,
+  Zap,
+} from "lucide-react";
 import { loadPerfMode, savePerfMode, type PerfMode } from "@/lib/perf-mode";
 import { SpeedMeter } from "@/components/speed-meter";
 import { clearAllLocal, clearTempCache, storageSizeKb } from "@/lib/cache-cleaner";
+import { downloadBackup, importBackup } from "@/lib/data-backup";
+import {
+  notifyEnabled,
+  notifyState,
+  pushNotification,
+  requestNotify,
+  setNotifyEnabled,
+  type NotifyState,
+} from "@/lib/notify";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -86,11 +105,16 @@ function SettingsPage() {
   const [size, setSize] = useState(0);
   const [mode, setMode] = useState<PerfMode>("qualite");
   const [msg, setMsg] = useState("");
+  const [notifState, setNotifState] = useState<NotifyState>("default");
+  const [notifOn, setNotifOn] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setSettings(loadSettings());
     setSize(storageSizeKb());
     setMode(loadPerfMode());
+    setNotifState(notifyState());
+    setNotifOn(notifyEnabled());
   }, []);
 
   function chooseMode(m: PerfMode) {
@@ -119,6 +143,33 @@ function SettingsPage() {
     const next = { ...settings, ...patch };
     setSettings(next);
     saveSettings(next);
+  }
+
+  async function enableNotif() {
+    const ok = await requestNotify();
+    setNotifState(notifyState());
+    setNotifOn(notifyEnabled());
+    if (!ok) setMsg("Notifications non disponibles ou refusées sur ce navigateur.");
+  }
+
+  function toggleNotif(v: boolean) {
+    setNotifyEnabled(v);
+    setNotifOn(v);
+  }
+
+  function onImport(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    void file.text().then((text) => {
+      try {
+        const n = importBackup(text);
+        setMsg(`Sauvegarde restaurée (${n} rubriques). Rechargement...`);
+        setTimeout(() => window.location.reload(), 900);
+      } catch {
+        setMsg("Fichier de sauvegarde invalide.");
+      }
+    });
   }
 
   return (
