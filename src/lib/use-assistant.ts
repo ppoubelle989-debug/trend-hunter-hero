@@ -80,6 +80,7 @@ export function useAssistant(report: Report | null) {
           data: {
             messages: next.slice(-16).map((m) => ({ role: m.role, content: m.content })),
             context: settings.useTikTokContext ? buildContext(report) : undefined,
+            customInstructions: settings.customInstructions || undefined,
             tone: settings.tone,
             length: settings.length,
           },

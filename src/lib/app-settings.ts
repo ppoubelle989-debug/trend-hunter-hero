@@ -1,6 +1,7 @@
 import { notifyLocalChange } from "@/lib/cloud-sync";
 export type ChatTone = "direct" | "pedagogue" | "amical";
 export type ChatLength = "court" | "detaille";
+export type Theme = "sombre" | "clair";
 
 export type AppSettings = {
   tone: ChatTone;
@@ -9,6 +10,8 @@ export type AppSettings = {
   keepHistory: boolean;
   autoRefresh: boolean;
   animations: boolean;
+  theme: Theme;
+  customInstructions: string;
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -18,6 +21,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   keepHistory: true,
   autoRefresh: true,
   animations: true,
+  theme: "sombre",
+  customInstructions: "",
 };
 
 const KEY = "viralscan:settings";
