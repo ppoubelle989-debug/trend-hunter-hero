@@ -44,6 +44,8 @@ const AppSettingsSchema = z.object({
   keepHistory: z.boolean(),
   autoRefresh: z.boolean(),
   animations: z.boolean(),
+  theme: z.enum(["sombre", "clair"]).default("sombre"),
+  customInstructions: z.string().max(800).default(""),
 });
 
 const MarkSchema = z.object({
@@ -148,6 +150,8 @@ export const getCloudState = createServerFn({ method: "GET" })
             keepHistory: (settings.settings as AppSettings).keepHistory ?? true,
             autoRefresh: (settings.settings as AppSettings).autoRefresh ?? true,
             animations: (settings.settings as AppSettings).animations ?? true,
+            theme: (settings.settings as AppSettings).theme ?? "sombre",
+            customInstructions: (settings.settings as AppSettings).customInstructions ?? "",
           } as AppSettings)
         : null,
       marks:

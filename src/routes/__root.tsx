@@ -165,8 +165,11 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => {
-    const apply = () =>
-      document.documentElement.classList.toggle("no-motion", !loadSettings().animations);
+    const apply = () => {
+      const s = loadSettings();
+      document.documentElement.classList.toggle("no-motion", !s.animations);
+      document.documentElement.classList.toggle("theme-light", s.theme === "clair");
+    };
     apply();
     applyPerfMode(loadPerfMode());
     window.addEventListener(LOCAL_CHANGE_EVENT, apply);

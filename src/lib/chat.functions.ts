@@ -14,6 +14,7 @@ const ChatInput = z.object({
     .min(1)
     .max(30),
   context: z.string().max(12000).optional(),
+  customInstructions: z.string().max(800).optional(),
   tone: z.enum(["direct", "pedagogue", "amical"]).optional(),
   length: z.enum(["court", "detaille"]).optional(),
 });
@@ -52,9 +53,14 @@ export const askAssistant = createServerFn({ method: "POST" })
         : "Va droit au but, réponses courtes.",
     ].join(" ");
 
+    const custom = data.customInstructions?.trim();
+    const customLine = custom
+      ? `Instructions personnalisées de l'utilisateur (à respecter dans tes réponses, sauf les règles anti-hallucination ci-dessus) : ${custom}`
+      : "";
+
     const system = data.context
-      ? `${SYSTEM}\n${style}\n\nContexte d'analyse TikTok actuellement chargé dans l'app (JSON, données réelles) :\n${data.context}`
-      : `${SYSTEM}\n${style}\n\nAucune analyse TikTok n'est chargée actuellement. Si l'utilisateur pose une question sur son compte, demande-lui de lancer d'abord une analyse.`;
+      ? `${SYSTEM}\n${style}${customLine ? `\n${customLine}` : ""}\n\nContexte d'analyse TikTok actuellement chargé dans l'app (JSON, données réelles) :\n${data.context}`
+      : `${SYSTEM}\n${style}${customLine ? `\n${customLine}` : ""}\n\nAucune analyse TikTok n'est chargée actuellement. Si l'utilisateur pose une question sur son compte, demande-lui de lancer d'abord une analyse.`;
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

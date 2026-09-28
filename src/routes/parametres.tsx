@@ -1,9 +1,28 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowLeft, Settings, Trash2, Zap } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  ArrowLeft,
+  Bell,
+  Download,
+  Moon,
+  Settings,
+  Sun,
+  Trash2,
+  Upload,
+  Zap,
+} from "lucide-react";
 import { loadPerfMode, savePerfMode, type PerfMode } from "@/lib/perf-mode";
 import { SpeedMeter } from "@/components/speed-meter";
 import { clearAllLocal, clearTempCache, storageSizeKb } from "@/lib/cache-cleaner";
+import { downloadBackup, importBackup } from "@/lib/data-backup";
+import {
+  notifyEnabled,
+  notifyState,
+  pushNotification,
+  requestNotify,
+  setNotifyEnabled,
+  type NotifyState,
+} from "@/lib/notify";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -86,11 +105,16 @@ function SettingsPage() {
   const [size, setSize] = useState(0);
   const [mode, setMode] = useState<PerfMode>("qualite");
   const [msg, setMsg] = useState("");
+  const [notifState, setNotifState] = useState<NotifyState>("default");
+  const [notifOn, setNotifOn] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setSettings(loadSettings());
     setSize(storageSizeKb());
     setMode(loadPerfMode());
+    setNotifState(notifyState());
+    setNotifOn(notifyEnabled());
   }, []);
 
   function chooseMode(m: PerfMode) {
@@ -121,6 +145,33 @@ function SettingsPage() {
     saveSettings(next);
   }
 
+  async function enableNotif() {
+    const ok = await requestNotify();
+    setNotifState(notifyState());
+    setNotifOn(notifyEnabled());
+    if (!ok) setMsg("Notifications non disponibles ou refusées sur ce navigateur.");
+  }
+
+  function toggleNotif(v: boolean) {
+    setNotifyEnabled(v);
+    setNotifOn(v);
+  }
+
+  function onImport(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    void file.text().then((text) => {
+      try {
+        const n = importBackup(text);
+        setMsg(`Sauvegarde restaurée (${n} rubriques). Rechargement...`);
+        setTimeout(() => window.location.reload(), 900);
+      } catch {
+        setMsg("Fichier de sauvegarde invalide.");
+      }
+    });
+  }
+
   return (
     <main className="mx-auto w-full max-w-2xl space-y-6 px-4 py-8">
       <Link
@@ -133,6 +184,26 @@ function SettingsPage() {
       <h1 className="flex items-center gap-2 text-2xl font-bold">
         <Settings className="h-6 w-6 text-primary" /> Paramètres
       </h1>
+
+      <section className="surface-card space-y-3 p-4">
+        <p className="section-title">Apparence</p>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant={settings.theme === "clair" ? "default" : "outline"}
+            onClick={() => update({ theme: "clair" })}
+          >
+            <Sun className="size-4" /> Thème clair
+          </Button>
+          <Button
+            size="sm"
+            variant={settings.theme === "sombre" ? "default" : "outline"}
+            onClick={() => update({ theme: "sombre" })}
+          >
+            <Moon className="size-4" /> Thème sombre
+          </Button>
+        </div>
+      </section>
 
       <section className="surface-card space-y-3 p-4">
         <p className="section-title">Assistant IA</p>
@@ -170,6 +241,55 @@ function SettingsPage() {
           checked={settings.keepHistory}
           onChange={(v) => update({ keepHistory: v })}
         />
+        <div className="space-y-1 pt-1">
+          <label htmlFor="custom-instructions" className="text-sm font-medium">
+            Instructions personnalisées pour l&apos;IA
+          </label>
+          <textarea
+            id="custom-instructions"
+            maxLength={500}
+            rows={3}
+            value={settings.customInstructions}
+            onChange={(e) => update({ customInstructions: e.target.value })}
+            placeholder="Ex : je fais des vidéos cuisine, je vise 10 000 abonnés, parle-moi simplement."
+            className="w-full rounded-xl border border-border/60 bg-card/40 px-3 py-2 text-sm outline-none transition focus:border-primary/50"
+          />
+          <p className="text-xs text-muted-foreground">
+            L&apos;assistant tiendra compte de ces infos dans toutes ses réponses.
+          </p>
+        </div>
+      </section>
+
+      <section className="surface-card space-y-3 p-4">
+        <p className="section-title">Notifications</p>
+        {notifState === "unsupported" ? (
+          <p className="text-sm text-muted-foreground">
+            Les notifications ne sont pas prises en charge par ce navigateur.
+          </p>
+        ) : notifState !== "granted" ? (
+          <>
+            <p className="text-sm text-muted-foreground">
+              Reçois une alerte navigateur quand un compte suivi perce ou baisse. Aucune donnée
+              n&apos;est envoyée en ligne.
+            </p>
+            <Button size="sm" onClick={enableNotif}>
+              <Bell className="size-4" /> Activer les notifications
+            </Button>
+          </>
+        ) : (
+          <>
+            <Toggle
+              label="Alertes du suivi multi-comptes"
+              checked={notifOn}
+              onChange={toggleNotif}
+            />
+            <div>
+              <Button size="sm" variant="outline" onClick={() => pushNotification("ViralScan", "Les notifications fonctionnent 🎉")}>
+                Tester une notification
+              </Button>
+            </div>
+          </>
+        )}
       </section>
 
       <section className="surface-card space-y-3 p-4">
@@ -218,6 +338,29 @@ function SettingsPage() {
           </Button>
         </div>
         {msg && <p className="text-sm text-primary">{msg}</p>}
+      </section>
+
+      <section className="surface-card space-y-3 p-4">
+        <p className="section-title">Sauvegarde des données</p>
+        <p className="text-sm text-muted-foreground">
+          Enregistre tout (historique, calendrier, suivi, réglages) dans un fichier, ou restaure une
+          sauvegarde sur cet appareil.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={downloadBackup}>
+            <Download className="size-4" /> Exporter
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
+            <Upload className="size-4" /> Importer
+          </Button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={onImport}
+          />
+        </div>
       </section>
     </main>
   );
