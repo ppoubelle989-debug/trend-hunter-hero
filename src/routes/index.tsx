@@ -33,6 +33,7 @@ import {
   Swords,
   FileText,
   Users,
+  UserRound,
 } from "lucide-react";
 
 const AlertDetailDialog = lazy(() =>
@@ -648,6 +649,13 @@ function Index() {
             className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-primary"
           >
             <Settings className="size-3.5" /> Paramètres
+          </Link>
+          <Link
+            to="/login"
+            search={{ next: "/" }}
+            className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-xs font-semibold text-primary transition hover:border-primary hover:bg-primary/20"
+          >
+            <UserRound className="size-3.5" /> Connexion / Créer un compte
           </Link>
         </div>
 
