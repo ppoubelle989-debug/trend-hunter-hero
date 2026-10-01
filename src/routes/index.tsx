@@ -1,4 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { SafeAvatar } from "@/components/safe-avatar";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
@@ -34,6 +36,7 @@ import {
   FileText,
   Users,
   UserRound,
+  LogOut,
 } from "lucide-react";
 
 const AlertDetailDialog = lazy(() =>
@@ -79,6 +82,12 @@ import {
 
 
 export const Route = createFileRoute("/")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) throw redirect({ to: "/login", search: { next: "/" } });
+    return { user: data.user };
+  },
   head: () => ({
     meta: [
       { title: "ViralScan — Analyse un compte ou une vidéo TikTok par lien" },
@@ -377,6 +386,39 @@ function DeltaChip({ label, value }: { label: string; value: number }) {
 }
 
 function Index() {
+  const { user } = Route.useRouteContext();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [displayName, setDisplayName] = useState("");
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function loadProfile() {
+      const { data } = await supabase.from("profiles").select("display_name").eq("user_id", user.id).maybeSingle();
+      if (!active) return;
+      const name = data?.display_name || (typeof user.user_metadata?.display_name === "string" ? user.user_metadata.display_name : "");
+      setDisplayName(name);
+      if (!data) void supabase.from("profiles").upsert({ user_id: user.id, display_name: name || null }, { onConflict: "user_id" });
+    }
+    void loadProfile();
+    return () => { active = false; };
+  }, [user.id, user.user_metadata]);
+
+  async function saveProfile() {
+    const { error } = await supabase.from("profiles").upsert({ user_id: user.id, display_name: displayName.trim() || null }, { onConflict: "user_id" });
+    if (error) { setProfileError("Impossible d’enregistrer ton nom pour le moment."); return; }
+    setProfileError(null);
+    setEditingProfile(false);
+  }
+
+  async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/login", search: { next: "/" }, replace: true });
+  }
   const analyze = useServerFn(analyzeTikTok);
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -551,6 +593,23 @@ function Index() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-24 pt-12 sm:px-6">
       <header className="text-center">
+        <div className="mb-10 flex flex-wrap items-center justify-end gap-2 text-sm">
+          {editingProfile ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Input aria-label="Nom du profil" value={displayName} maxLength={60} onChange={(e) => setDisplayName(e.target.value)} className="w-48" />
+              <Button type="button" size="sm" onClick={() => void saveProfile()}>Enregistrer</Button>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setEditingProfile(false)}>Annuler</Button>
+              {profileError && <span role="alert" className="text-destructive">{profileError}</span>}
+            </div>
+          ) : (
+            <Button type="button" variant="ghost" size="sm" onClick={() => setEditingProfile(true)} title="Modifier le nom du profil" className="min-w-0 max-w-full truncate">
+              <UserRound className="size-4" /> <span className="truncate">{displayName || user.email || "Mon compte"}</span>
+            </Button>
+          )}
+          <Button type="button" variant="outline" size="sm" onClick={() => void signOut()} title="Se déconnecter">
+            <LogOut className="size-4" /> Déconnexion
+          </Button>
+        </div>
         <Badge variant="outline" className="mb-4 border-primary/40 text-primary">
           Un lien suffit
         </Badge>
@@ -649,13 +708,6 @@ function Index() {
             className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-primary"
           >
             <Settings className="size-3.5" /> Paramètres
-          </Link>
-          <Link
-            to="/login"
-            search={{ next: "/" }}
-            className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-xs font-semibold text-primary transition hover:border-primary hover:bg-primary/20"
-          >
-            <UserRound className="size-3.5" /> Connexion / Créer un compte
           </Link>
         </div>
 
