@@ -175,7 +175,7 @@ export const syncCloudState = createServerFn({ method: "POST" })
     const { supabase, userId } = getTypedSupabase(context);
 
     // Ensure profile exists for referential clarity / future fields.
-    await supabase.from("profiles").upsert({ user_id: userId }, { onConflict: "user_id" });
+    await supabase.from("profiles").upsert({ user_id: userId }, { onConflict: "user_id", ignoreDuplicates: true });
 
     // Replace saved analyses.
     await supabase.from("saved_analyses").delete().eq("user_id", userId);
