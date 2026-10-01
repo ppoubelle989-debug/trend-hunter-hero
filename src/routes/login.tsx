@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -17,8 +17,8 @@ export const Route = createFileRoute("/login")({
   ssr: false,
   validateSearch: (s: Record<string, unknown>) => ({ next: safeNext(s['next']) }),
   beforeLoad: async ({ search }) => {
-    const { data } = await supabase.auth.getSession();
-    if (data.session) throw redirect({ href: search.next });
+    const { data } = await supabase.auth.getUser();
+    if (data.user) throw redirect({ href: search.next });
   },
   head: () => ({
     meta: [
@@ -42,8 +42,10 @@ export const Route = createFileRoute("/login")({
 
 function Login() {
   const { next } = Route.useSearch();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,36 +56,48 @@ function Login() {
     setBusy(true);
     setError(null);
     setInfo(null);
-    if (mode === "signin") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+    try {
+      if (mode === "signin") {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) { setError(error.message); return; }
+        await navigate({ href: next });
+      } else {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/login?next=${encodeURIComponent(next)}`,
+            data: { display_name: name.trim() },
+          },
+        });
+        if (error) { setError(error.message); return; }
+        if (data.session) { await navigate({ href: next }); return; }
+        setInfo("Vérifie ta boîte mail et confirme ton adresse. Tu pourras ensuite te connecter.");
+      }
+    } catch {
+      setError("Connexion impossible pour le moment. Réessaie.");
+    } finally {
       setBusy(false);
-      if (error) return setError(error.message);
-      window.location.href = next;
-    } else {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: `${window.location.origin}${next}` },
-      });
-      setBusy(false);
-      if (error) return setError(error.message);
-      setInfo("Compte créé. Vérifie ta boîte mail si une confirmation est demandée, puis reconnecte-toi.");
     }
   }
 
   async function google() {
     setBusy(true);
     setError(null);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}${next}`,
-    });
-    if (result.error) {
-      setBusy(false);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: `${window.location.origin}/login?next=${encodeURIComponent(next)}`,
+      });
+      if (result.error) { setError("Connexion Google impossible pour le moment."); return; }
+      if (result.redirected) return;
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) { setError("La connexion Google n’a pas abouti. Réessaie."); return; }
+      await navigate({ href: next });
+    } catch {
       setError("Connexion Google impossible pour le moment.");
-      return;
+    } finally {
+      setBusy(false);
     }
-    if (result.redirected) return;
-    window.location.href = next;
   }
 
   return (
@@ -93,11 +107,17 @@ function Login() {
           {mode === "signin" ? "Connexion" : "Créer un compte"}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Nécessaire pour autoriser un client IA à utiliser tes outils d'analyse.
+          Connecte-toi pour retrouver tes analyses et accéder à ViralScan.
         </p>
       </div>
 
       <form onSubmit={submit} className="space-y-4 rounded-xl border border-border/60 bg-card/60 p-6">
+        {mode === "signup" && (
+          <div className="space-y-2">
+            <Label htmlFor="name">Nom du profil</Label>
+            <Input id="name" autoComplete="name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+        )}
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input
@@ -133,9 +153,10 @@ function Login() {
         <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={google}>
           Continuer avec Google
         </Button>
-        <button
+        <Button
           type="button"
-          className="w-full text-sm text-muted-foreground underline-offset-4 hover:underline"
+          variant="link"
+          className="w-full whitespace-normal text-muted-foreground"
           onClick={() => {
             setMode(mode === "signin" ? "signup" : "signin");
             setError(null);
@@ -143,7 +164,7 @@ function Login() {
           }}
         >
           {mode === "signin" ? "Pas encore de compte ? Créer un compte" : "J'ai déjà un compte"}
-        </button>
+        </Button>
       </form>
     </main>
   );

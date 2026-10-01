@@ -19,12 +19,22 @@ type OAuthApi = {
   denyAuthorization: (id: string) => Promise<OAuthResult>;
 };
 
-function oauthApi(): OAuthApi {
+export function oauthApi(): OAuthApi {
   return (supabase.auth as unknown as { oauth: OAuthApi }).oauth;
 }
 
 export const Route = createFileRoute("/.lovable/oauth/consent")({
   ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Autorisation de connexion — ViralScan" },
+      { name: "description", content: "Autorise un client à accéder à tes outils ViralScan." },
+      { property: "og:title", content: "Autorisation de connexion — ViralScan" },
+      { property: "og:description", content: "Autorise un client à accéder à tes outils ViralScan." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   validateSearch: (s: Record<string, unknown>) => ({
     authorization_id: typeof s['authorization_id'] === "string" ? s['authorization_id'] : "",
   }),
