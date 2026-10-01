@@ -398,7 +398,7 @@ function Index() {
     async function loadProfile() {
       const { data } = await supabase.from("profiles").select("display_name").eq("user_id", user.id).maybeSingle();
       if (!active) return;
-      const name = data?.display_name || (typeof user.user_metadata?.display_name === "string" ? user.user_metadata.display_name : "");
+      const name = data?.display_name || (typeof user.user_metadata?.['display_name'] === "string" ? user.user_metadata['display_name'] : "");
       setDisplayName(name);
       if (!data) void supabase.from("profiles").upsert({ user_id: user.id, display_name: name || null }, { onConflict: "user_id" });
     }
