@@ -1,0 +1,3 @@
+- [ ] Vérifier les erreurs d'écran blanc signalées dans l'aperçu (oauthApi et aborted).
+- [ ] Ajouter dans Paramètres une rubrique Compte avec identité, nom modifiable et déconnexion.
+- [ ] Vérifier l'affichage et le parcours sur ordinateur et mobile.
