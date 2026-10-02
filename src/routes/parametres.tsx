@@ -1,16 +1,22 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
   ArrowLeft,
   Bell,
   Download,
+  LogOut,
   Moon,
   Settings,
   Sun,
   Trash2,
   Upload,
+  UserRound,
   Zap,
 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { loadPerfMode, savePerfMode, type PerfMode } from "@/lib/perf-mode";
 import { SpeedMeter } from "@/components/speed-meter";
 import { clearAllLocal, clearTempCache, storageSizeKb } from "@/lib/cache-cleaner";
@@ -100,7 +106,15 @@ function Toggle({
 }
 
 function SettingsPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  const [accountId, setAccountId] = useState<string | null>(null);
+  const [profileName, setProfileName] = useState("");
+  const [accountLoading, setAccountLoading] = useState(true);
+  const [accountBusy, setAccountBusy] = useState(false);
+  const [accountMessage, setAccountMessage] = useState("");
 
   const [size, setSize] = useState(0);
   const [mode, setMode] = useState<PerfMode>("qualite");
@@ -116,6 +130,55 @@ function SettingsPage() {
     setNotifState(notifyState());
     setNotifOn(notifyEnabled());
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function loadAccount() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!active) return;
+      if (!user) {
+        setAccountId(null);
+        setAccountEmail(null);
+        setAccountLoading(false);
+        return;
+      }
+      setAccountId(user.id);
+      setAccountEmail(user.email ?? "");
+      const { data } = await supabase.from("profiles").select("display_name").eq("user_id", user.id).maybeSingle();
+      if (!active) return;
+      setProfileName(data?.display_name ?? (typeof user.user_metadata?.['display_name'] === "string" ? user.user_metadata['display_name'] : ""));
+      setAccountLoading(false);
+    }
+    void loadAccount();
+    return () => { active = false; };
+  }, []);
+
+  async function saveProfileName(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!accountId) return;
+    setAccountBusy(true);
+    setAccountMessage("");
+    const { error } = await supabase.from("profiles").upsert(
+      { user_id: accountId, display_name: profileName.trim() || null },
+      { onConflict: "user_id" },
+    );
+    setAccountMessage(error ? "Impossible d’enregistrer le nom pour le moment." : "Nom du profil enregistré.");
+    setAccountBusy(false);
+  }
+
+  async function signOut() {
+    setAccountBusy(true);
+    setAccountMessage("");
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      setAccountMessage("Déconnexion impossible pour le moment. Réessaie.");
+      setAccountBusy(false);
+      return;
+    }
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await navigate({ to: "/login", search: { next: "/" }, replace: true });
+  }
 
   function chooseMode(m: PerfMode) {
     setMode(m);
@@ -184,6 +247,35 @@ function SettingsPage() {
       <h1 className="flex items-center gap-2 text-2xl font-bold">
         <Settings className="h-6 w-6 text-primary" /> Paramètres
       </h1>
+
+      <section className="surface-card space-y-4 p-4" aria-labelledby="account-title">
+        <h2 id="account-title" className="section-title flex items-center gap-2"><UserRound className="size-4" /> Compte</h2>
+        {accountLoading ? (
+          <p className="text-sm text-muted-foreground">Chargement du compte…</p>
+        ) : accountId ? (
+          <>
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">Adresse e-mail</p>
+              <p className="break-all text-sm font-medium">{accountEmail}</p>
+            </div>
+            <form onSubmit={saveProfileName} className="space-y-3">
+              <div className="space-y-2">
+                <Label htmlFor="profile-name">Nom du profil</Label>
+                <Input id="profile-name" autoComplete="name" maxLength={60} value={profileName} onChange={(e) => setProfileName(e.target.value)} />
+              </div>
+              <Button type="submit" size="sm" disabled={accountBusy}>Enregistrer le nom</Button>
+            </form>
+            <div className="border-t border-border/60 pt-4">
+              <Button type="button" variant="outline" size="sm" disabled={accountBusy} onClick={() => void signOut()}>
+                <LogOut className="size-4" /> Se déconnecter
+              </Button>
+            </div>
+          </>
+        ) : (
+          <Button asChild size="sm"><Link to="/login" search={{ next: "/" }}>Se connecter</Link></Button>
+        )}
+        {accountMessage && <p role="status" className="text-sm text-muted-foreground">{accountMessage}</p>}
+      </section>
 
       <section className="surface-card space-y-3 p-4">
         <p className="section-title">Apparence</p>
