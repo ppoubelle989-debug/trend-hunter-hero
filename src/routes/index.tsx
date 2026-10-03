@@ -61,7 +61,7 @@ import {
   publishedAgo,
 } from "@/lib/publish-time";
 import { saveLastReport } from "@/lib/last-report";
-import { CLOUD_STATUS_EVENT } from "@/lib/cloud-sync";
+import { CLOUD_STATUS_EVENT, isCloudOnline } from "@/lib/cloud-sync";
 import { takePendingAnalysis } from "@/lib/pending-open";
 import { VideoPreview } from "@/components/video-preview";
 import { AccountHistoryCard } from "@/components/account-history";
@@ -384,11 +384,12 @@ function DeltaChip({ label, value }: { label: string; value: number }) {
 }
 
 function Index() {
-  const [cloudOnline, setCloudOnline] = useState(false);
+  const [cloudOnline, setCloudOnlineStatus] = useState(isCloudOnline);
 
   useEffect(() => {
-    const onStatus = (event: Event) => setCloudOnline((event as CustomEvent<boolean>).detail);
-    const onOffline = () => setCloudOnline(false);
+    setCloudOnlineStatus(isCloudOnline());
+    const onStatus = (event: Event) => setCloudOnlineStatus((event as CustomEvent<boolean>).detail);
+    const onOffline = () => setCloudOnlineStatus(false);
     window.addEventListener(CLOUD_STATUS_EVENT, onStatus);
     window.addEventListener("offline", onOffline);
     return () => {
