@@ -96,10 +96,11 @@ export function CloudSync() {
         }
         window.localStorage.setItem(OWNER_KEY, user.id);
         ready.current = true;
-        setCloudOnline(true);
+        const needsUpload = !cloudHasData && (!previousOwner || previousOwner === user.id) &&
+          (local.analyses.length > 0 || local.plan !== null || Object.keys(local.marks).length > 0 || Object.keys(local.alerts).length > 0);
+        if (!needsUpload) setCloudOnline(true);
         window.dispatchEvent(new CustomEvent(CLOUD_LOADED_EVENT));
-        if (!cloudHasData && (!previousOwner || previousOwner === user.id) &&
-            (local.analyses.length > 0 || local.plan || Object.keys(local.marks).length > 0 || Object.keys(local.alerts).length > 0)) {
+        if (needsUpload) {
           void pushNow();
         }
       } catch {

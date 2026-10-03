@@ -61,7 +61,7 @@ import {
   publishedAgo,
 } from "@/lib/publish-time";
 import { saveLastReport } from "@/lib/last-report";
-import { CLOUD_STATUS_EVENT, isCloudOnline } from "@/lib/cloud-sync";
+import { CLOUD_LOADED_EVENT, CLOUD_STATUS_EVENT, isCloudOnline } from "@/lib/cloud-sync";
 import { takePendingAnalysis } from "@/lib/pending-open";
 import { VideoPreview } from "@/components/video-preview";
 import { AccountHistoryCard } from "@/components/account-history";
@@ -424,6 +424,9 @@ function Index() {
       /* ignore */
     }
     setSaved(loadAnalyses());
+    const onCloudLoaded = () => setSaved(loadAnalyses());
+    window.addEventListener(CLOUD_LOADED_EVENT, onCloudLoaded);
+    return () => window.removeEventListener(CLOUD_LOADED_EVENT, onCloudLoaded);
   }, []);
 
   const pushHistory = (value: string) => {
