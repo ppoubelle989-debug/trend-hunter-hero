@@ -81,12 +81,18 @@ export function CloudSync() {
           Object.keys(cloud.marks).length > 0 || Object.keys(cloud.alerts).length > 0;
         const previousOwner = window.localStorage.getItem(OWNER_KEY);
 
+        const sameOwner = !previousOwner || previousOwner === user.id;
+        const localOnly = sameOwner ? local.analyses.filter((entry) =>
+          !cloud.analyses.some((saved) => saved.url === entry.url && saved.analyzedAt >= entry.analyzedAt),
+        ) : [];
         if (cloudHasData) {
-          setAnalyses(cloud.analyses as SavedAnalysis[]);
+          setAnalyses([...localOnly, ...cloud.analyses].sort((a, b) => b.analyzedAt.localeCompare(a.analyzedAt)) as SavedAnalysis[]);
           if (cloud.plan) savePlan(cloud.plan);
+          else if (!sameOwner) window.localStorage.removeItem("viralscan:calendar");
           if (cloud.settings) saveSettings(cloud.settings);
-          saveMarks(cloud.marks);
-          saveAlertsMap(cloud.alerts);
+          else if (!sameOwner) window.localStorage.removeItem("viralscan:settings");
+          saveMarks(sameOwner ? { ...cloud.marks, ...local.marks } : cloud.marks);
+          saveAlertsMap(sameOwner ? { ...cloud.alerts, ...local.alerts } : cloud.alerts);
         } else if (previousOwner && previousOwner !== user.id) {
           setAnalyses([]);
           saveMarks({});
@@ -96,8 +102,8 @@ export function CloudSync() {
         }
         window.localStorage.setItem(OWNER_KEY, user.id);
         ready.current = true;
-        const needsUpload = !cloudHasData && (!previousOwner || previousOwner === user.id) &&
-          (local.analyses.length > 0 || local.plan !== null || Object.keys(local.marks).length > 0 || Object.keys(local.alerts).length > 0);
+        const needsUpload = sameOwner && (localOnly.length > 0 ||
+          (!cloudHasData && (local.plan !== null || Object.keys(local.marks).length > 0 || Object.keys(local.alerts).length > 0)));
         if (!needsUpload) setCloudOnline(true);
         window.dispatchEvent(new CustomEvent(CLOUD_LOADED_EVENT));
         if (needsUpload) {
