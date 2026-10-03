@@ -102,7 +102,7 @@ export const getCloudState = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase, userId } = getTypedSupabase(context);
 
-    const [{ data: analyses }, { data: plan }, { data: settings }, { data: marks }, { data: alerts }] =
+    const [analysesResult, planResult, settingsResult, marksResult, alertsResult] =
       await Promise.all([
         supabase
           .from("saved_analyses")
@@ -114,6 +114,14 @@ export const getCloudState = createServerFn({ method: "GET" })
         supabase.from("user_marks").select("*").eq("user_id", userId),
         supabase.from("user_alerts").select("*").eq("user_id", userId),
       ]);
+    for (const result of [analysesResult, planResult, settingsResult, marksResult, alertsResult]) {
+      if (result.error) throw result.error;
+    }
+    const { data: analyses } = analysesResult;
+    const { data: plan } = planResult;
+    const { data: settings } = settingsResult;
+    const { data: marks } = marksResult;
+    const { data: alerts } = alertsResult;
 
     return {
       analyses:
@@ -162,7 +170,7 @@ export const getCloudState = createServerFn({ method: "GET" })
       alerts:
         (alerts?.reduce((acc, a) => {
           if (!acc[a.handle]) acc[a.handle] = [];
-          acc[a.handle]!.push(a.alert as unknown as Alert);
+          acc[a.handle]?.push(a.alert as unknown as Alert);
           return acc;
         }, {} as Record<string, Alert[]>)) ?? {},
     };
@@ -175,10 +183,12 @@ export const syncCloudState = createServerFn({ method: "POST" })
     const { supabase, userId } = getTypedSupabase(context);
 
     // Ensure profile exists for referential clarity / future fields.
-    await supabase.from("profiles").upsert({ user_id: userId }, { onConflict: "user_id", ignoreDuplicates: true });
+    const { error: profileError } = await supabase.from("profiles").upsert({ user_id: userId }, { onConflict: "user_id", ignoreDuplicates: true });
+    if (profileError) throw profileError;
 
     // Replace saved analyses.
-    await supabase.from("saved_analyses").delete().eq("user_id", userId);
+    const { error: deleteAnalysesError } = await supabase.from("saved_analyses").delete().eq("user_id", userId);
+    if (deleteAnalysesError) throw deleteAnalysesError;
     if (data.analyses.length > 0) {
       const inserts = data.analyses.map((a) => ({
         user_id: userId,
@@ -197,12 +207,13 @@ export const syncCloudState = createServerFn({ method: "POST" })
         quality: a.quality,
         report: a.report as Json,
       }));
-      await supabase.from("saved_analyses").insert(inserts);
+      const { error } = await supabase.from("saved_analyses").insert(inserts);
+      if (error) throw error;
     }
 
     // Upsert calendar plan.
     if (data.plan) {
-      await supabase.from("calendar_plans").upsert(
+      const { error } = await supabase.from("calendar_plans").upsert(
         {
           user_id: userId,
           pseudo: data.plan.pseudo,
@@ -211,34 +222,39 @@ export const syncCloudState = createServerFn({ method: "POST" })
         },
         { onConflict: "user_id" },
       );
+      if (error) throw error;
     }
 
     // Upsert settings.
     if (data.settings) {
-      await supabase.from("app_settings").upsert(
+      const { error } = await supabase.from("app_settings").upsert(
         {
           user_id: userId,
           settings: data.settings as unknown as Json,
         },
         { onConflict: "user_id" },
       );
+      if (error) throw error;
     }
 
     // Replace marks.
-    await supabase.from("user_marks").delete().eq("user_id", userId);
+    const { error: deleteMarksError } = await supabase.from("user_marks").delete().eq("user_id", userId);
+    if (deleteMarksError) throw deleteMarksError;
     const markEntries = Object.entries(data.marks);
     if (markEntries.length > 0) {
-      await supabase.from("user_marks").insert(
+      const { error } = await supabase.from("user_marks").insert(
         markEntries.map(([handle, mark]) => ({
           user_id: userId,
           handle,
           mark: mark as unknown as Json,
         })),
       );
+      if (error) throw error;
     }
 
     // Replace alerts.
-    await supabase.from("user_alerts").delete().eq("user_id", userId);
+    const { error: deleteAlertsError } = await supabase.from("user_alerts").delete().eq("user_id", userId);
+    if (deleteAlertsError) throw deleteAlertsError;
     const alertEntries = Object.entries(data.alerts).flatMap(([handle, list]) =>
       list.map((alert) => ({
         id: alert.id,
@@ -248,7 +264,8 @@ export const syncCloudState = createServerFn({ method: "POST" })
       })),
     );
     if (alertEntries.length > 0) {
-      await supabase.from("user_alerts").insert(alertEntries);
+      const { error } = await supabase.from("user_alerts").insert(alertEntries);
+      if (error) throw error;
     }
 
     return { ok: true };
