@@ -709,7 +709,7 @@ function Index() {
             <h2 className="text-sm font-semibold">Analyses sauvegardées</h2>
             <span className="text-xs text-muted-foreground">
               {saved.length} analyse{saved.length > 1 ? "s" : ""} réellement récupérée
-              {saved.length > 1 ? "s" : ""} · stockées sur cet appareil
+              {saved.length > 1 ? "s" : ""} · {cloudOnline ? "sauvegardées sur ton compte" : "sur cet appareil, en attente de sauvegarde"}
             </span>
             <Button
               type="button"
