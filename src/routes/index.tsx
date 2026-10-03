@@ -1,5 +1,4 @@
-import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { SafeAvatar } from "@/components/safe-avatar";
@@ -35,8 +34,6 @@ import {
   Swords,
   FileText,
   Users,
-  UserRound,
-  LogOut,
 } from "lucide-react";
 
 const AlertDetailDialog = lazy(() =>
@@ -64,6 +61,7 @@ import {
   publishedAgo,
 } from "@/lib/publish-time";
 import { saveLastReport } from "@/lib/last-report";
+import { CLOUD_LOADED_EVENT, CLOUD_STATUS_EVENT, isCloudOnline } from "@/lib/cloud-sync";
 import { takePendingAnalysis } from "@/lib/pending-open";
 import { VideoPreview } from "@/components/video-preview";
 import { AccountHistoryCard } from "@/components/account-history";
@@ -386,39 +384,19 @@ function DeltaChip({ label, value }: { label: string; value: number }) {
 }
 
 function Index() {
-  const { user } = Route.useRouteContext();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [displayName, setDisplayName] = useState("");
-  const [editingProfile, setEditingProfile] = useState(false);
-  const [profileError, setProfileError] = useState<string | null>(null);
+  const [cloudOnline, setCloudOnlineStatus] = useState(isCloudOnline);
 
   useEffect(() => {
-    let active = true;
-    async function loadProfile() {
-      const { data } = await supabase.from("profiles").select("display_name").eq("user_id", user.id).maybeSingle();
-      if (!active) return;
-      const name = data?.display_name || (typeof user.user_metadata?.['display_name'] === "string" ? user.user_metadata['display_name'] : "");
-      setDisplayName(name);
-      if (!data) void supabase.from("profiles").upsert({ user_id: user.id, display_name: name || null }, { onConflict: "user_id" });
-    }
-    void loadProfile();
-    return () => { active = false; };
-  }, [user.id, user.user_metadata]);
-
-  async function saveProfile() {
-    const { error } = await supabase.from("profiles").upsert({ user_id: user.id, display_name: displayName.trim() || null }, { onConflict: "user_id" });
-    if (error) { setProfileError("Impossible d’enregistrer ton nom pour le moment."); return; }
-    setProfileError(null);
-    setEditingProfile(false);
-  }
-
-  async function signOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    await navigate({ to: "/login", search: { next: "/" }, replace: true });
-  }
+    setCloudOnlineStatus(isCloudOnline());
+    const onStatus = (event: Event) => setCloudOnlineStatus((event as CustomEvent<boolean>).detail);
+    const onOffline = () => setCloudOnlineStatus(false);
+    window.addEventListener(CLOUD_STATUS_EVENT, onStatus);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener(CLOUD_STATUS_EVENT, onStatus);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
   const analyze = useServerFn(analyzeTikTok);
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -446,6 +424,9 @@ function Index() {
       /* ignore */
     }
     setSaved(loadAnalyses());
+    const onCloudLoaded = () => setSaved(loadAnalyses());
+    window.addEventListener(CLOUD_LOADED_EVENT, onCloudLoaded);
+    return () => window.removeEventListener(CLOUD_LOADED_EVENT, onCloudLoaded);
   }, []);
 
   const pushHistory = (value: string) => {
@@ -594,21 +575,9 @@ function Index() {
     <main className="mx-auto w-full max-w-5xl px-4 pb-24 pt-12 sm:px-6">
       <header className="text-center">
         <div className="mb-10 flex flex-wrap items-center justify-end gap-2 text-sm">
-          {editingProfile ? (
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <Input aria-label="Nom du profil" value={displayName} maxLength={60} onChange={(e) => setDisplayName(e.target.value)} className="w-48" />
-              <Button type="button" size="sm" onClick={() => void saveProfile()}>Enregistrer</Button>
-              <Button type="button" size="sm" variant="ghost" onClick={() => setEditingProfile(false)}>Annuler</Button>
-              {profileError && <span role="alert" className="text-destructive">{profileError}</span>}
-            </div>
-          ) : (
-            <Button type="button" variant="ghost" size="sm" onClick={() => setEditingProfile(true)} title="Modifier le nom du profil" className="min-w-0 max-w-full truncate">
-              <UserRound className="size-4" /> <span className="truncate">{displayName || user.email || "Mon compte"}</span>
-            </Button>
-          )}
-          <Button type="button" variant="outline" size="sm" onClick={() => void signOut()} title="Se déconnecter">
-            <LogOut className="size-4" /> Déconnexion
-          </Button>
+          <span role="status" className={cloudOnline ? "text-success" : "text-muted-foreground"}>
+            {cloudOnline ? "Compte en ligne · données sauvegardées" : "Compte hors ligne · données sur cet appareil"}
+          </span>
         </div>
         <Badge variant="outline" className="mb-4 border-primary/40 text-primary">
           Un lien suffit
@@ -740,7 +709,7 @@ function Index() {
             <h2 className="text-sm font-semibold">Analyses sauvegardées</h2>
             <span className="text-xs text-muted-foreground">
               {saved.length} analyse{saved.length > 1 ? "s" : ""} réellement récupérée
-              {saved.length > 1 ? "s" : ""} · stockées sur cet appareil
+              {saved.length > 1 ? "s" : ""} · {cloudOnline ? "sauvegardées sur ton compte" : "sur cet appareil, en attente de sauvegarde"}
             </span>
             <Button
               type="button"
